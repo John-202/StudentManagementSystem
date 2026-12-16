@@ -1,0 +1,5 @@
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.table th { text-align: left; color: var(--muted); font-weight: 600; padding: var(--sp-3); border-bottom: 2px solid var(--border); white-space: nowrap; }
+.table td { padding: var(--sp-3); border-bottom: 1px solid var(--border); }
+.table tbody tr:hover { background: #F8FAFC; }

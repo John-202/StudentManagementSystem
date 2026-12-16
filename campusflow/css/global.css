@@ -1,0 +1,15 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--font); font-size: var(--fs-md); line-height: 1.5; color: var(--text); background: var(--bg); }
+h1, h2, h3 { color: var(--navy); line-height: 1.25; margin: 0 0 var(--sp-3); }
+h1 { font-size: var(--fs-xl); } h2 { font-size: var(--fs-lg); } h3 { font-size: var(--md, 1.05rem); }
+p { margin: 0 0 var(--sp-3); }
+a { color: var(--teal-700); }
+img, svg { max-width: 100%; }
+:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip-link { position: absolute; left: -999px; top: 0; background: var(--navy); color: #fff; padding: var(--sp-2) var(--sp-4); z-index: 100; }
+.skip-link:focus { left: var(--sp-2); top: var(--sp-2); }
+.muted { color: var(--muted); } .hidden { display: none !important; }
+[data-lucide] { width: 1.15em; height: 1.15em; flex: none; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

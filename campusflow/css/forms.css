@@ -1,0 +1,12 @@
+.field { margin-bottom: var(--sp-4); }
+.field label { display: block; font-size: var(--fs-sm); font-weight: 600; margin-bottom: var(--sp-1); }
+.req { color: var(--error); margin-left: 2px; }
+.input-wrap { position: relative; }
+.input { width: 100%; min-height: 44px; padding: 0 var(--sp-3); border: 1px solid #CBD5E0; border-radius: var(--radius-sm); font: inherit; color: var(--text); background: #fff; }
+.input:hover { border-color: #A0AEC0; } .input:focus { outline: none; border-color: var(--teal); box-shadow: var(--focus); }
+.input[aria-invalid="true"] { border-color: var(--error); }
+.input-wrap .input { padding-right: 44px; }
+.input-toggle { position: absolute; right: 2px; top: 2px; width: 40px; height: 40px; background: none; border: 0; cursor: pointer; color: var(--muted); border-radius: 6px; display: grid; place-items: center; }
+.field-error { color: var(--error); font-size: var(--fs-xs); margin-top: var(--sp-1); min-height: 0; }
+.field-hint { color: var(--muted); font-size: var(--fs-xs); margin-top: var(--sp-1); }
+.check { display: flex; gap: var(--sp-2); align-items: center; font-size: var(--fs-sm); }

@@ -1,0 +1,28 @@
+-- CampusFlow 003: indexes (FKs and RLS predicate columns).
+create index on user_roles (user_id);
+create index on user_roles (role_id, department_id);
+create index on programmes (department_id);
+create index on semesters (session_id);
+create index on students (department_id, programme_id, level);
+create index on students (academic_status);
+create index on students (lower(last_name), lower(first_name));
+create index on lecturers (department_id);
+create index on courses (department_id, level, semester_number);
+create index on course_programmes (programme_id);
+create index on course_prerequisites (prerequisite_id);
+create index on lecturer_courses (course_id, semester_id);
+create index on lecturer_courses (lecturer_id);
+create index on course_registrations (semester_id, status);
+create index on registration_items (course_id);
+create index on grading_rules (scale_id, min_score);
+create index on results (course_id, semester_id, status);
+create index on results (student_id, status);
+create index on result_approvals (result_id);
+create index on result_amendments (result_id);
+create index on announcements (status, publish_at);
+create index on announcements (department_id, programme_id, level);
+create index on notifications (user_id, created_at desc) where read_at is null;
+create index on notifications (user_id, created_at desc);
+create index on audit_logs (entity_table, entity_id);
+create index on audit_logs (actor_id, created_at desc);
+create index on audit_logs (created_at desc);

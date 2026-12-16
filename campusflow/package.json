@@ -1,0 +1,12 @@
+{
+  "name": "campusflow",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "CampusFlow Student Information Management System (vanilla JS + Supabase). Dev tooling only; the app itself has no build step.",
+  "scripts": {
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "env": "node scripts/generate-env.mjs"
+  },
+  "devDependencies": { "jsdom": "27.0.0" }
+}
