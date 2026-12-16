@@ -3,7 +3,22 @@
 .auth-brand .brand-mark { width: 48px; height: 48px; font-size: 1.3rem; }
 .auth-brand h1 { color: #fff; font-size: 2.1rem; margin: var(--sp-5) 0 var(--sp-2); }
 .auth-brand .tag { color: var(--gold); font-size: var(--fs-lg); }
-.auth-brand ul { list-style: none; padding: 0; margin: var(--sp-5) 0 0; display: grid; gap: var(--sp-3); color: rgba(255,255,255,.85); }
+.auth-brand .brand-story { max-width: 34rem; color: rgba(255,255,255,.85); }
+.learning-art { position: relative; display: grid; place-items: center; height: 190px; margin-top: var(--sp-4); overflow: hidden; border-radius: 16px; background: radial-gradient(ellipse at 50% 100%, rgba(39,184,166,.2), transparent 68%); }
+.learning-orbit { position: absolute; width: 176px; height: 176px; border: 1px solid rgba(255,255,255,.2); border-radius: 50%; animation: orbit-turn 22s linear infinite; }
+.learning-orbit::before, .learning-orbit::after { position: absolute; width: 8px; height: 8px; content: ""; border-radius: 50%; background: var(--gold); box-shadow: 0 0 14px rgba(245,190,75,.8); }
+.learning-orbit::before { top: 17px; left: 28px; }
+.learning-orbit::after { right: 12px; bottom: 40px; width: 5px; height: 5px; background: #fff; }
+.learning-book { position: absolute; bottom: 28px; display: flex; width: 144px; height: 66px; filter: drop-shadow(0 10px 12px rgba(0,0,0,.2)); animation: book-rise 4s ease-in-out infinite; }
+.learning-page { position: relative; width: 50%; height: 100%; border: 1px solid rgba(16,43,70,.15); background: linear-gradient(160deg, #fff, #dcebe9); }
+.learning-page::after { position: absolute; inset: 18px 10px 12px; content: ""; background: repeating-linear-gradient(to bottom, transparent 0 8px, rgba(28,111,113,.22) 8px 9px); }
+.learning-page-left { border-radius: 7px 2px 3px 4px; transform: skewY(-7deg); }
+.learning-page-right { border-radius: 2px 7px 4px 3px; transform: skewY(7deg); }
+.learning-cap { position: absolute; z-index: 1; top: 27px; width: 43px; height: 43px; border: 1px solid rgba(255,255,255,.4); border-radius: 5px; background: linear-gradient(145deg, #ffd978, #d9942e); box-shadow: 0 5px 16px rgba(0,0,0,.2); transform: rotate(45deg); animation: cap-float 3s ease-in-out infinite; }
+.learning-cap::after { position: absolute; top: 31px; left: 31px; width: 2px; height: 24px; content: ""; border-radius: 2px; background: var(--gold); transform: rotate(-45deg); transform-origin: top; }
+@keyframes orbit-turn { to { transform: rotate(360deg); } }
+@keyframes book-rise { 50% { transform: translateY(-6px); } }
+@keyframes cap-float { 50% { transform: translateY(-8px) rotate(45deg); } }
 .auth-main { display: grid; place-items: center; padding: var(--sp-5); }
 .auth-card { width: min(100%, 420px); }
 .auth-card h2 { font-size: var(--fs-xl); }

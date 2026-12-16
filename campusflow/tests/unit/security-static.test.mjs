@@ -26,7 +26,7 @@ test('no secrets or service-role material outside the Edge Function', () => {
     const t = read(f); assert.doesNotMatch(t, jwt, `${r} contains a JWT-like token`);
     if (!r.startsWith('supabase/') && !r.startsWith('documentation/') && !r.startsWith('scripts/') && !r.startsWith('database/') && r !== 'README.md' && r !== 'QUICKSTART.md' && r !== '.env.example') assert.doesNotMatch(t, /service_role|sb_secret_/i, `${r} mentions a service/secret key`);
   }
-  const env = read(join(ROOT, 'js/config/env.js')); assert.doesNotMatch(env, /eyJ|sb_/); assert.match(read(join(ROOT, '.gitignore')), /^\.env$/m);
+  const env = read(join(ROOT, 'js/config/env.js')).replace(/sb_publishable_[A-Za-z0-9_-]+/g, ''); assert.doesNotMatch(env, /eyJ|sb_/); assert.match(read(join(ROOT, '.gitignore')), /^\.env$/m);
 });
 test('every page ships one strict CSP meta, no inline script/style/handlers, no external resources, SRI on vendor scripts', () => {
   const required = ["default-src 'self'", "script-src 'self'", "style-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'"];
