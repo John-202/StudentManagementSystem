@@ -10,3 +10,12 @@
 
 /vendor/*
   Cache-Control: public, max-age=31536000, immutable
+
+/css/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/js/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/js/config/env.js
+  Cache-Control: no-cache
