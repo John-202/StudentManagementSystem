@@ -79,6 +79,18 @@ test('Lecturer score entry: submitted and published rows are read-only', async (
   assert.match(d.querySelector('tbody').textContent, /published/); assert.equal(btn(d, 'Submit for approval').disabled, true); assert.match(d.body.textContent, /already submitted/);
 });
 
+test('Lecturer student list explains that HOD approval for the selected course and semester is required', async () => {
+  fake.reset();
+  fake.rpc('get_my_context', () => ({ data: ctxLecturer }));
+  fake.table('lecturer_courses', () => ({ data: [{ id: 'A1', course_id: U.C, semester_id: U.S, courses: { code: 'CSC101', title: 'Intro' }, semesters: { name: 'Semester 1', is_active: true, academic_sessions: { name: '2026/27' } } }] }));
+  fake.rpc('lecturer_roster', () => ({ data: [] }));
+  const d = boot('lecturer/students.html');
+  await load('lecturer/students');
+  await waitFor(() => d.body.textContent.includes('No students have an approved registration'));
+  assert.match(d.body.textContent, /exact course and semester/);
+  assert.match(d.body.textContent, /HOD to approve pending registrations/);
+});
+
 test('HOD approvals: approve -> publish -> audited amendment, each through its RPC with exact arguments', async () => {
   fake.reset(); const d = boot('hod/result-approvals.html'); let state = 'submitted';
   fake.rpc('get_my_context', () => ({ data: ctxHod }));

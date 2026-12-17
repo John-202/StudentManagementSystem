@@ -9,7 +9,7 @@ import { logError } from '../utils/errors.js';
 (async function init() {
   const page = await mountAdminPage({ title: 'Students', activeId: 'students', permission: 'results.enter' }); if (!page) return;
   const list = el('div', { 'aria-live': 'polite' }), top = el('div', { class: 'card' }, list);
-  page.main.append(pageHead('Course Students', 'Students enrolled (approved registration) in your courses.'));
+  page.main.append(pageHead('Course Students', 'Students appear after their registration for this exact course and semester is approved by the HOD.'));
   let assignments; try { assignments = await myAssignments(); } catch (e) { logError('students.assign', e); page.main.append(el('div', { class: 'card error-state', role: 'alert', text: 'Could not load your courses.' })); return; }
   if (!assignments.length) { page.main.append(el('div', { class: 'card empty', text: 'No courses are assigned to you yet.' })); return; }
   let rows = [], cur;
@@ -24,7 +24,7 @@ import { logError } from '../utils/errors.js';
       list.replaceChildren(rows.length ? el('div', { class: 'table-wrap' }, el('table', { class: 'table' }, el('caption', { class: 'sr-only', text: 'Enrolled students' }),
         el('thead', {}, el('tr', {}, ['Student ID', 'Name', 'Level'].map((h) => el('th', { scope: 'col', text: h })))),
         el('tbody', {}, rows.map((s) => el('tr', {}, el('td', { text: s.student_number }), el('td', { text: `${s.last_name}, ${s.first_name}` }), el('td', { text: String(s.level) }))))))
-        : el('div', { class: 'empty', text: 'No students are enrolled yet (registrations must be approved).' }));
+        : el('div', { class: 'empty', text: 'No students have an approved registration for this exact course and semester. Ask the HOD to approve pending registrations.' }));
       csvBtn.disabled = !rows.length;
     } catch (e) { logError('students.roster', e); list.replaceChildren(el('div', { class: 'error-state', role: 'alert', text: 'Could not load the student list.' })); }
   }

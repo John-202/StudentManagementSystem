@@ -63,7 +63,7 @@ const STATUS_CLASS = { draft: 'badge-muted', submitted: 'badge-gold', approved: 
       rejection ? el('div', { class: 'alert alert-error', role: 'alert', text: `Returned for correction${rejection.comment ? `: ${rejection.comment}` : '.'}` }) : null,
       rows.length ? el('div', { class: 'table-wrap' }, el('table', { class: 'table' }, el('caption', { class: 'sr-only', text: 'Score entry' }),
         el('thead', {}, el('tr', {}, ['Student ID', 'Name', 'CA', 'Exam', 'Total', 'Grade', 'Status'].map((h) => el('th', { scope: 'col', text: h })))), el('tbody', {}, cells)))
-        : el('div', { class: 'empty', text: 'No enrolled students yet. Registrations must be approved first.' }),
+        : el('div', { class: 'empty', text: 'No students have an approved registration for this exact course and semester. Pending registrations cannot receive grades until the HOD approves them.' }),
       el('div', { class: 'pager' }, el('div', {}, summary, note), el('div', { class: 'row-actions' }, saveBtn, submitBtn)));
     refresh();
   }
