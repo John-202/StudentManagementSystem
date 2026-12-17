@@ -47,6 +47,10 @@ test('Users page roles dialog: assign requires department for HOD; revoke goes t
   fake.rpc('assign_role', () => ({ data: 'x' })); fake.rpc('revoke_role', () => ({ data: null }));
   await load('admin/users');
   await waitFor(() => d.querySelector('button[aria-label="Manage roles of Hal Head"]'));
+  const profileQuery = fake.calls.find((c) => c.table === 'profiles');
+  assert.match(profileQuery.chain.find(([method]) => method === 'select')[1][0], /user_roles!user_roles_user_id_fkey/,
+    'user_roles embeds must identify the user_id relationship, not granted_by');
+  assert.deepEqual(profileQuery.chain.find(([method]) => method === 'range')[1], [0, 9], 'only the first page is requested');
   d.querySelector('button[aria-label="Manage roles of Hal Head"]').click();
   await waitFor(() => d.querySelector('button[aria-label="Revoke Head of Department"]'));
   d.querySelector('#rd-role').value = 'hod'; d.querySelector('#rd-role').dispatchEvent(new window.Event('change')); btn(d, 'Assign role').click();

@@ -21,7 +21,7 @@ export async function listStudents({ page, pageSize, search, filters, sort }) {
 export async function listUsers({ page, pageSize, search, filters, sort }) {
   const byRole = Boolean(filters.role);
   let q = supabase.from('profiles').select(
-    `id,email,first_name,last_name,status,created_at,user_roles${byRole ? '!inner' : ''}(id,department_id,roles${byRole ? '!inner' : ''}(code))`, { count: 'exact' });
+    `id,email,first_name,last_name,status,created_at,user_roles!user_roles_user_id_fkey${byRole ? '!inner' : ''}(id,department_id,roles${byRole ? '!inner' : ''}(code))`, { count: 'exact' });
   if (filters.status) q = q.eq('status', filters.status);
   if (byRole) q = q.eq('user_roles.roles.code', filters.role);
   const t = sanitizeSearch(search);
