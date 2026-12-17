@@ -19,6 +19,9 @@ export const NAV = {
   hod: [
     { ...D, href: 'hod/dashboard.html' },
     { id: 'approvals', label: 'Result Approvals', icon: 'file-check', href: 'hod/result-approvals.html' }, { id: 'registrations', label: 'Registrations', icon: 'clipboard-check', href: 'hod/registrations.html' }, { id: 'announcements', label: 'Announcements', icon: 'megaphone', href: 'hod/announcements.html' }, { id: 'performance', label: 'Academic Performance', icon: 'award' },
+    { id: 'students', label: 'Students', icon: 'graduation-cap', href: 'admin/students.html', permission: 'students.read' },
+    { id: 'lecturers', label: 'Lecturers', icon: 'users', href: 'admin/lecturers.html', permission: 'lecturers.read' },
+    { id: 'courses', label: 'Courses', icon: 'library', href: 'admin/courses.html', permission: 'courses.read' },
     { id: 'reports', label: 'Reports', icon: 'chart-column', href: 'hod/reports.html' },
   ],
   lecturer: [

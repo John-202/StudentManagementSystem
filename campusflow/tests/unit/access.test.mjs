@@ -17,6 +17,7 @@ test('area access', () => {
   assert.equal(a.canAccessArea(ctx('student'), 'admin'), false);
   assert.equal(a.canAccessArea(ctx('lecturer'), 'hod'), false);
   assert.equal(a.canAccessArea(ctx('dept_admin'), 'admin'), true);
+  assert.equal(a.canAccessArea(ctx({ code: 'hod', department_id: 'D1' }), 'admin'), true);
   assert.equal(a.canAccessArea(ctx('student'), null), true);
   assert.equal(a.roleForArea(ctx('dept_admin', 'system_admin'), 'admin'), 'system_admin');
   assert.equal(a.roleForArea(ctx('student'), 'admin'), null);
@@ -32,6 +33,7 @@ test('can() mirrors SQL scope semantics', () => {
   assert.equal(a.can(c, 'students.read'), false);          // department scope needs a department
   assert.equal(a.can(c, 'audit.view'), false);
   assert.equal(a.can({ permissions: [{ code: 'x', scope: 'global', department_id: 'D1' }] }, 'x'), false); // scoped grant is not global
+  assert.equal(a.can({ permissions: [{ code: 'registrations.manage', scope: 'global', department_id: null }] }, 'registrations.manage'), true);
 });
 test('safeNext blocks open redirects', () => {
   assert.equal(a.safeNext('/app/student/results.html', root), '/app/student/results.html');

@@ -14,7 +14,10 @@ export function studentSchema(mode) {
     schema.email = [(x) => v.required(x, 'Email'), v.email];
     schema.department_id = [(x) => v.required(x, 'Department')];
     schema.admission_year = [(x) => v.integerInRange(x, 1950, new Date().getFullYear() + 1, 'Admission year')];
-  } else schema.academic_status = [(x) => v.oneOf(x, STUDENT_STATUSES, 'Status')];
+  } else {
+    schema.department_id = [(x) => v.required(x, 'Department')];
+    schema.academic_status = [(x) => v.oneOf(x, STUDENT_STATUSES, 'Status')];
+  }
   return schema;
 }
 export function staffSchema() {

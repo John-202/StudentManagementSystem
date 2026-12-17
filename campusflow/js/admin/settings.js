@@ -3,7 +3,7 @@ import { openFormDialog } from '../components/formDialog.js';
 import { confirmDialog } from '../components/modal.js';
 import { SETTING_DEFS, toDbValue, fromDbValue, displayValue, settingSchema } from './settingsDefs.js';
 import { ruleSchema } from '../validations/configRules.js';
-import { listSettings, saveSetting, listScales, createScale, saveRule, deleteRule, activateScale } from '../services/adminService.js';
+import { listSettings, saveSetting, listScales, createScale, saveRule, deleteRule, activateScale, getHodManagementSettings, setHodManagementPermission } from '../services/adminService.js';
 import { toast } from '../components/toast.js';
 import { el, refreshIcons } from '../utils/dom.js';
 import { friendlyError, logError } from '../utils/errors.js';
@@ -12,10 +12,12 @@ import * as v from '../validations/validators.js';
 (async function init() {
   const page = await mountAdminPage({ title: 'Settings', activeId: 'settings', permission: 'settings.manage' }); if (!page) return;
   const canGrade = page.ctx.permissions.some((p) => p.code === 'grading.manage');
+  const canAssignRoles = page.ctx.permissions.some((p) => p.code === 'roles.assign');
   const policyBox = el('section', { class: 'card', 'aria-labelledby': 'pol-h' });
   const gradeBox = el('section', { class: 'card', 'aria-labelledby': 'gr-h' });
+  const hodBox = el('section', { class: 'card', 'aria-labelledby': 'hod-h' });
   page.main.append(pageHead('Settings', 'Institutional policy. Nothing is assumed: features that depend on a value stay disabled until it is configured and confirmed.'),
-    policyBox, el('div', { class: 'page-head' }), canGrade ? gradeBox : null);
+    policyBox, canAssignRoles ? hodBox : null, el('div', { class: 'page-head' }), canGrade ? gradeBox : null);
 
   const table = (caption, heads, rows) => el('div', { class: 'table-wrap' }, el('table', { class: 'table' }, el('caption', { class: 'sr-only', text: caption }),
     el('thead', {}, el('tr', {}, heads.map((h) => el('th', { scope: 'col', text: h })))), el('tbody', {}, rows)));
@@ -35,6 +37,38 @@ import * as v from '../validations/validators.js';
             el('td', {}, def ? el('button', { type: 'button', class: 'btn btn-secondary btn-sm', text: 'Edit', 'aria-label': `Edit ${def.label}`, on: { click: () => editSetting(s, def) } }) : el('span', { class: 'muted', text: 'Read-only' })));
         })));
     } catch (e) { logError('settings.load', e); fail(policyBox, 'Could not load settings.'); }
+  }
+  const HOD_PERMISSIONS = [
+    { code: 'students.manage', label: 'Manage students across departments', description: 'Create student accounts, edit student records and move students between departments.' },
+    { code: 'registrations.manage', label: 'Assign courses to students', description: 'Choose eligible courses for a student. Validated HOD assignments are approved immediately.' },
+    { code: 'lecturers.manage', label: 'Manage lecturers across departments', description: 'Create lecturer accounts, edit lecturer details and move lecturers between departments.' },
+    { code: 'courses.assign_lecturer', label: 'Assign lecturers to courses across departments', description: 'Manage lecturer-course assignments in any department.' },
+  ];
+  async function loadHodSettings() {
+    hodBox.replaceChildren(el('h2', { id: 'hod-h', class: 'card-title', text: 'HOD management permissions' }), el('div', { class: 'skeleton', 'aria-hidden': 'true' }));
+    try {
+      const current = new Map((await getHodManagementSettings()).map((row) => [row.permission_code, row.enabled]));
+      hodBox.replaceChildren(
+        el('h2', { id: 'hod-h', class: 'card-title', text: 'HOD management permissions' }),
+        el('p', { class: 'muted', text: 'These permissions are disabled by default. Changes are enforced by the database and apply to every HOD.' }),
+        ...HOD_PERMISSIONS.map((item) => {
+          const input = el('input', { type: 'checkbox', checked: current.get(item.code) === true, 'aria-label': item.label });
+          input.addEventListener('change', async () => {
+            input.disabled = true;
+            try {
+              await setHodManagementPermission(item.code, input.checked);
+              toast(`${item.label} ${input.checked ? 'enabled' : 'disabled'}.`, 'success');
+            } catch (e) {
+              input.checked = !input.checked;
+              logError('settings.hod-permission', e);
+              toast(friendlyError(e), 'error');
+            } finally { input.disabled = false; }
+          });
+          return el('div', { class: 'field' },
+            el('label', {}, input, ' ', item.label),
+            el('p', { class: 'muted', text: item.description }));
+        }));
+    } catch (e) { logError('settings.hod.load', e); fail(hodBox, 'Could not load HOD management settings.'); }
   }
   async function editSetting(s, def) {
     const field = def.type === 'boolean' ? { options: [{ value: '', label: 'Not configured' }, ...yesNoOptions] }
@@ -95,5 +129,5 @@ import * as v from '../validations/validators.js';
     try { await activateScale(sc.id); toast('Grading scale activated.', 'success'); loadScales(); } catch (e) { logError('grading.activate', e); toast(friendlyError(e), 'error'); }
   }
 
-  refreshIcons(); loadPolicy(); if (canGrade) loadScales();
+  refreshIcons(); loadPolicy(); if (canAssignRoles) loadHodSettings(); if (canGrade) loadScales();
 })().catch(failPage('settings'));

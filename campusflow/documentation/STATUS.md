@@ -4,7 +4,7 @@ Evidence base: **246 SQL assertions** (PostgreSQL 16, Supabase auth/storage emul
 
 Legend: **Done** = implemented and tested at the level above. **Config** = implemented; needs a live Supabase project (and a browser pass) before it can be called verified. **Partial**, **Not built**, **Policy** = needs institutional confirmation (the behaviour is implemented and configurable; the *value* is not assumed).
 
-## Backend (migrations 001-022)
+## Backend (migrations 001-023)
 | Feature | Class | Notes |
 |---|---|---|
 | Schema, constraints, indexes, audit and state-machine triggers | Done | 27 tables, RESTRICT on academic history |
@@ -34,7 +34,7 @@ Legend: **Done** = implemented and tested at the level above. **Config** = imple
 | HOD "academic performance" page | **Not built** | data available through the performance/grade/GPA reports |
 | Global search box in the top bar | **Not built** | per-table search exists everywhere |
 | MFA, CAPTCHA, edge rate limiting | **Not built** | see SECURITY.md 5.4 |
-| Per-department HOD permission editor UI | **Not built** | permissions are data (`role_permissions`) and editable via SQL/administrators only |
+| Configurable HOD management permissions | Config | System Admin Settings toggles; disabled by default and enforced by migration 023 RPCs/RLS |
 
 ## Requires institutional policy confirmation
 Credit minimum/maximum; registration approval on/off; re-registration of passed courses; max CA and exam scores; grading scale and pass marks; GPA/CGPA method (credit-weighted implemented) and retake counting; GPA band presentation; student/staff ID formats; who publishes/amends results; lecturer self-publishing (setting exists, not wired); one HOD per department; eligibility rule for courses (level <= student level, course semester = semester sequence); whether students see CA/exam components (currently totals and grades only); retention of audit logs/backups/PII and applicable data-protection obligations. Configurable settings are stored as NULL until confirmed.
@@ -43,7 +43,7 @@ Credit minimum/maximum; registration approval on/off; re-registration of passed 
 - Suspension blocks data access immediately but a still-valid JWT lives until expiry; revoke sessions for instant lock-out.
 - Reports are grouped aggregates paged/sorted/exported in the browser; a future per-student listing would need server paging.
 - ExcelJS is unmaintained (audit findings are in Node-only transitive dependencies); alternative documented in `vendor/README.txt`.
-- Student department cannot be changed from the UI; cross-department transfer needs its own workflow.
+- Cross-department student and lecturer transfers and HOD course assignments are implemented in migration 023; validate them on a staging Supabase project before production.
 - Direct database writes outside RPCs are limited to nine administrative configuration tables (see `security_audit.sql` section 5).
 
 ## Live demo

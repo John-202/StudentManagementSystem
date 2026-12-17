@@ -16,7 +16,8 @@ export function mountShell({ ctx, role, title, crumbs = [], activeId = 'dashboar
   const app = el('div', { class: `app${localStorage.getItem(COLLAPSE_KEY) === '1' ? ' collapsed' : ''}` });
 
   // Sidebar
-  const nav = el('ul', { class: 'nav' }, NAV[role].map((i) => el('li', {}, i.href
+  const navItems = NAV[role].filter((i) => !i.permission || (ctx.permissions ?? []).some((p) => p.code === i.permission));
+  const nav = el('ul', { class: 'nav' }, navItems.map((i) => el('li', {}, i.href
     ? el('a', { href: appUrl(i.href), 'aria-current': i.id === activeId ? 'page' : null }, icon(i.icon), el('span', { class: 'nav-label', text: i.label }))
     : el('span', { class: 'nav-disabled', 'aria-disabled': 'true', title: 'This module is not available yet' }, icon(i.icon),
         el('span', { class: 'nav-label', text: i.label }), el('span', { class: 'soon', text: 'Soon' })))));

@@ -59,6 +59,22 @@ export async function resetToTempPassword(userId) {
   showPassword(pw);
 }
 export async function updateStudent(id, fields) { const { error } = await supabase.rpc('update_student', { p_id: id, p_fields: fields }); if (error) throw error; }
+export async function getHodManagementSettings() {
+  const { data, error } = await supabase.rpc('get_hod_management_settings');
+  if (error) throw error; return data;
+}
+export async function setHodManagementPermission(code, enabled) {
+  const { error } = await supabase.rpc('set_hod_management_permission', { p_code: code, p_enabled: enabled });
+  if (error) throw error;
+}
+export async function studentCourseAssignmentOptions(studentId, semesterId) {
+  const { data, error } = await supabase.rpc('student_course_assignment_options', { p_student: studentId, p_semester: semesterId });
+  if (error) throw error; return data;
+}
+export async function assignStudentCourses(studentId, semesterId, courseIds) {
+  const { data, error } = await supabase.rpc('assign_student_courses', { p_student: studentId, p_semester: semesterId, p_course_ids: courseIds });
+  if (error) throw error; return data;
+}
 export async function setAccountStatus(userId, status) { const { error } = await supabase.rpc('set_account_status', { p_user: userId, p_status: status }); if (error) throw error; }
 
 // ---- Generic paged query (departments, programmes, courses, sessions) ------------------------------------------
@@ -129,7 +145,7 @@ export async function listLecturers({ page, pageSize, search, filters, sort }) {
   if (error) throw error;
   return { rows: data, total: count ?? 0 };
 }
-export const updateLecturer = (id, f) => mutate(supabase.from('lecturers').update(f).eq('id', id));
+export async function updateLecturer(id, fields) { const { error } = await supabase.rpc('update_lecturer', { p_id: id, p_fields: fields }); if (error) throw error; }
 export async function listAllSemesters() {
   const { data, error } = await supabase.from('semesters').select('id,name,is_active,start_date,academic_sessions(name)').order('start_date', { ascending: false });
   if (error) throw error; return data;

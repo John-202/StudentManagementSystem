@@ -19,12 +19,13 @@ export function openLecturerCreate({ departments }) {
     },
   });
 }
-export function openLecturerEdit(lec) {
+export function openLecturerEdit(lec, { departments }) {
   return openFormDialog({
     title: `Edit ${lec.profiles.first_name} ${lec.profiles.last_name} (${lec.staff_number})`, submitLabel: 'Save changes',
-    schema: { employment_status: [(x) => v.oneOf(x, STATUSES, 'Employment status')], title: [(x) => (x.length <= 30 ? '' : 'At most 30 characters.')] },
-    fields: [{ id: 'title', label: 'Title', value: lec.title ?? '' }, { id: 'employment_status', label: 'Employment status', required: true, options: STATUSES.map((s) => ({ value: s, label: label(s) })), value: lec.employment_status,
+    schema: { employment_status: [(x) => v.oneOf(x, STATUSES, 'Employment status')], title: [(x) => (x.length <= 30 ? '' : 'At most 30 characters.')], department_id: [(x) => v.required(x, 'Department')] },
+    fields: [{ id: 'title', label: 'Title', value: lec.title ?? '' }, { id: 'department_id', label: 'Department', required: true, options: departments.map((d) => ({ value: d.id, label: d.name })), value: lec.department_id },
+      { id: 'employment_status', label: 'Employment status', required: true, options: STATUSES.map((s) => ({ value: s, label: label(s) })), value: lec.employment_status,
       hint: 'Only lecturers in active employment can be assigned to courses.' }],
-    async onSubmit(f) { await updateLecturer(lec.id, { title: f.title || null, employment_status: f.employment_status }); toast('Lecturer updated.', 'success'); },
+    async onSubmit(f) { await updateLecturer(lec.id, { title: f.title || null, employment_status: f.employment_status, department_id: f.department_id }); toast('Lecturer updated.', 'success'); },
   });
 }

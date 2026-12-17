@@ -79,6 +79,27 @@ test('Settings page: unconfigured policy is flagged, saving a number sends typed
   assert.deepEqual(upd.chain.find(([m]) => m === 'eq')[1], ['key', 'registration.max_credits']);
 });
 
+test('Settings page: System Admin can enable and disable HOD management permissions', async () => {
+  fake.reset(); const d = boot('admin/settings.html');
+  fake.rpc('get_my_context', () => ({ data: ctxFor('settings.manage', 'roles.assign') }));
+  fake.rpc('get_hod_management_settings', () => ({ data: [
+    { permission_code: 'students.manage', enabled: false },
+    { permission_code: 'registrations.manage', enabled: false },
+    { permission_code: 'lecturers.manage', enabled: false },
+    { permission_code: 'courses.assign_lecturer', enabled: false },
+  ] }));
+  fake.rpc('set_hod_management_permission', () => ({ data: null }));
+  fake.table('system_settings', () => ({ data: [] }));
+  await load('settings');
+  await waitFor(() => d.querySelectorAll('input[type=checkbox]').length === 4);
+  const toggle = [...d.querySelectorAll('input[type=checkbox]')].find((input) => input.getAttribute('aria-label') === 'Assign courses to students');
+  assert.ok(toggle); assert.equal(toggle.checked, false);
+  toggle.click();
+  await waitFor(() => fake.rpcCalls.find((c) => c.name === 'set_hod_management_permission'));
+  assert.deepEqual(fake.rpcCalls.find((c) => c.name === 'set_hod_management_permission').args,
+    { p_code: 'registrations.manage', p_enabled: true });
+});
+
 test('Sessions page: loads semesters for a selected session and shows registration windows', async () => {
   fake.reset(); const d = boot('admin/academic-sessions.html');
   fake.rpc('get_my_context', () => ({ data: ctxFor('sessions.manage') }));

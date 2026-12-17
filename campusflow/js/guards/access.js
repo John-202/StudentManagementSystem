@@ -9,7 +9,7 @@ export const areaOf = (pathname) => pathname.match(/\/(admin|hod|lecturer|studen
 export const canAccessArea = (ctx, area) => !area || AREA_ROLES[area].some((r) => roleCodes(ctx).includes(r));
 export const roleForArea = (ctx, area) => ROLE_PRECEDENCE.find((r) => AREA_ROLES[area]?.includes(r) && roleCodes(ctx).includes(r)) ?? null;
 
-/** Mirrors SQL has_permission(): global needs an unscoped role grant; department needs a matching department. */
+/** Mirrors SQL has_permission(): global needs an unscoped permission grant; department needs a matching department. */
 export function can(ctx, code, department = null) {
   return (ctx?.permissions ?? []).some((p) => p.code === code && (
     (p.scope === 'global' && p.department_id == null) ||

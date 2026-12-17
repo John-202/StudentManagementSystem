@@ -20,12 +20,13 @@ const has = (chain, name) => chain.some(([m]) => m === name);
 test('Lecturers page: opens assignments and assigns a course via the RPC', async () => {
   fake.reset(); const d = boot('admin/lecturers.html');
   fake.rpc('get_my_context', () => ({ data: adminCtx('lecturers.read', 'lecturers.manage', 'courses.assign_lecturer') }));
-  fake.table('departments', () => ({ data: [{ id: 'D1', code: 'CSC', name: 'Computer Science' }] }));
+  fake.table('departments', () => ({ data: [{ id: 'D1', code: 'CSC', name: 'Computer Science' }, { id: 'D2', code: 'MTH', name: 'Mathematics' }] }));
   fake.table('lecturers', () => ({ data: [{ id: 'L1', profile_id: 'p1', staff_number: 'STF0001', title: 'Dr.', department_id: 'D1', employment_status: 'active', departments: { name: 'Computer Science' }, profiles: { first_name: 'Grace', last_name: 'Hopper', email: 'g@u.test', status: 'active' } }], count: 1 }));
   fake.table('semesters', () => ({ data: [{ id: 'M1', name: 'Semester 1', is_active: true, start_date: '2026-09-01', academic_sessions: { name: '2026/27' } }] }));
   fake.table('courses', () => ({ data: [{ id: 'C1', code: 'CSC101', title: 'Intro', department_id: 'D1' }] }));
   fake.table('lecturer_courses', () => ({ data: [] }));
   fake.rpc('assign_lecturer', () => ({ data: 'new' }));
+  fake.rpc('update_lecturer', () => ({ data: null }));
   await load('admin/lecturers');
   await waitFor(() => d.querySelector('button[aria-label="Manage courses of Grace Hopper"]'));
   assert.match(d.querySelector('tbody').textContent, /Dr\. Grace Hopper/);
@@ -36,6 +37,65 @@ test('Lecturers page: opens assignments and assigns a course via the RPC', async
   d.querySelector('#asg-course').value = 'C1'; btn(d, 'Assign').click();
   await waitFor(() => fake.rpcCalls.find((c) => c.name === 'assign_lecturer'));
   assert.deepEqual(fake.rpcCalls.find((c) => c.name === 'assign_lecturer').args, { p_lecturer: 'L1', p_course: 'C1', p_semester: 'M1' });
+  btn(d, 'Close').click();
+  d.querySelector('button[aria-label="Edit Grace Hopper"]').click();
+  const form = await waitFor(() => d.querySelector('dialog form'));
+  form.querySelector('#department_id').value = 'D2';
+  form.dispatchEvent(new window.Event('submit', { cancelable: true }));
+  await waitFor(() => fake.rpcCalls.find((c) => c.name === 'update_lecturer'));
+  assert.deepEqual(fake.rpcCalls.find((c) => c.name === 'update_lecturer').args,
+    { p_id: 'L1', p_fields: { title: 'Dr.', employment_status: 'active', department_id: 'D2' } });
+});
+
+test('HOD student page supports cross-department transfers and validated course assignment', async () => {
+  fake.reset(); const d = boot('admin/students.html');
+  const hodCtx = {
+    user_id: 'h1', email: 'hod@u.test', first_name: 'Head', last_name: 'Of Dept', status: 'active',
+    roles: [{ code: 'hod', department_id: 'D1' }],
+    permissions: [
+      { code: 'students.read', scope: 'department', department_id: 'D1' },
+      { code: 'students.manage', scope: 'global', department_id: null },
+      { code: 'registrations.manage', scope: 'global', department_id: null },
+    ],
+  };
+  fake.rpc('get_my_context', () => ({ data: hodCtx }));
+  fake.rpc('update_student', () => ({ data: null }));
+  fake.rpc('student_course_assignment_options', () => ({ data: [
+    { course_id: 'C1', code: 'CSC101', title: 'Intro', credit_units: 3, selected: true },
+    { course_id: 'C2', code: 'CSC102', title: 'Basics', credit_units: 3, selected: false },
+  ] }));
+  fake.rpc('assign_student_courses', () => ({ data: 2 }));
+  fake.table('departments', () => ({ data: [{ id: 'D1', code: 'CSC', name: 'Computer Science' }, { id: 'D2', code: 'MTH', name: 'Mathematics' }] }));
+  fake.table('programmes', () => ({ data: [
+    { id: 'P1', code: 'BSC', name: 'BSc CS', department_id: 'D1', max_level: 4 },
+    { id: 'P2', code: 'BSCM', name: 'BSc Math', department_id: 'D2', max_level: 4 },
+  ] }));
+  fake.table('students', () => ({ data: [{
+    id: 'ST1', profile_id: 'p1', student_number: 'CF202600001', first_name: 'Ada', middle_name: null, last_name: 'Lovelace',
+    gender: 'female', date_of_birth: '2000-01-01', phone: '', address: '', department_id: 'D1', programme_id: 'P1',
+    level: 1, admission_year: 2026, academic_status: 'active',
+    departments: { name: 'Computer Science' }, programmes: { name: 'BSc CS' },
+    profiles: { email: 'ada@u.test', status: 'active' },
+  }], count: 1 }));
+  fake.table('semesters', () => ({ data: [{ id: 'M1', name: 'Semester 1', is_active: true, start_date: '2026-09-01', academic_sessions: { name: '2026/27' } }] }));
+  await load('admin/students');
+  await waitFor(() => d.querySelector('button[aria-label="Edit Ada Lovelace"]'));
+  d.querySelector('button[aria-label="Edit Ada Lovelace"]').click();
+  const form = await waitFor(() => d.querySelector('dialog form'));
+  form.querySelector('#department_id').value = 'D2';
+  form.querySelector('#department_id').dispatchEvent(new window.Event('change'));
+  form.querySelector('#programme_id').value = 'P2';
+  form.dispatchEvent(new window.Event('submit', { cancelable: true }));
+  await waitFor(() => fake.rpcCalls.find((c) => c.name === 'update_student'));
+  assert.equal(fake.rpcCalls.find((c) => c.name === 'update_student').args.p_fields.department_id, 'D2');
+  assert.equal(fake.rpcCalls.find((c) => c.name === 'update_student').args.p_fields.programme_id, 'P2');
+  d.querySelector('button[aria-label="Assign courses to Ada Lovelace"]').click();
+  await waitFor(() => d.querySelector('dialog input[type=checkbox]'));
+  d.querySelector('dialog input[value="C2"]').checked = true;
+  btn(d, 'Assign and approve').click();
+  await waitFor(() => fake.rpcCalls.find((c) => c.name === 'assign_student_courses'));
+  assert.deepEqual(fake.rpcCalls.find((c) => c.name === 'assign_student_courses').args,
+    { p_student: 'ST1', p_semester: 'M1', p_course_ids: ['C1', 'C2'] });
 });
 
 test('Users page roles dialog: assign requires department for HOD; revoke goes through confirm + RPC', async () => {
