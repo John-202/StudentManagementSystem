@@ -16,7 +16,7 @@ export async function openStudentCourseAssignment(student) {
   semester.value = (semesters.find((s) => s.is_active) ?? semesters[0]).id;
   const rows = el('div', { 'aria-live': 'polite' });
   const message = el('div', { 'aria-live': 'polite' });
-  const save = el('button', { type: 'button', class: 'btn', text: 'Assign and approve', on: { click: saveSelection } });
+  const save = el('button', { type: 'button', class: 'btn', text: 'Assign and approve', disabled: true, on: { click: saveSelection } });
   const closeButton = el('button', { type: 'button', class: 'btn btn-secondary', text: 'Close', on: { click: close } });
   const dialog = el('dialog', { class: 'modal modal-wide', 'aria-labelledby': 'student-course-title' },
     el('h2', { id: 'student-course-title', text: `Assign courses: ${name}` }),
@@ -33,6 +33,9 @@ export async function openStudentCourseAssignment(student) {
   function showMessage(type, text) {
     message.replaceChildren(text ? el('div', { class: `alert alert-${type}`, role: type === 'error' ? 'alert' : 'status', text }) : '');
   }
+  function updateSaveState() {
+    save.disabled = !optionsLoaded || rows.querySelectorAll('input[type="checkbox"]:checked:not(:disabled)').length === 0;
+  }
   async function loadOptions() {
     rows.replaceChildren(el('div', { class: 'skeleton', 'aria-hidden': 'true' }));
     save.disabled = true;
@@ -41,14 +44,21 @@ export async function openStudentCourseAssignment(student) {
       const options = await studentCourseAssignmentOptions(student.id, semester.value);
       optionsLoaded = options.length > 0;
       rows.replaceChildren(options.length ? el('ul', { class: 'feed' }, options.map((course) => {
-        const input = el('input', { type: 'checkbox', value: course.course_id, checked: course.selected, 'aria-label': `${course.code} — ${course.title}` });
+        const input = el('input', { type: 'checkbox', value: course.course_id, checked: course.selected && course.eligible,
+          disabled: !course.eligible, 'aria-label': `${course.code} — ${course.title}` });
+        input.addEventListener('change', updateSaveState);
+        const status = course.eligible ? ` · ${course.credit_units} credits`
+          : ` · ${course.selected ? 'Currently assigned; will be removed if saved. ' : ''}${course.reason}`;
         return el('li', {}, el('label', {}, input, ' ', el('strong', { text: `${course.code} — ${course.title}` }),
-          el('span', { class: 'muted', text: ` · ${course.credit_units} credits` })));
-      })) : el('div', { class: 'empty', text: 'No eligible courses are available for this student and semester.' }));
+          el('span', { class: 'muted', text: status })));
+      })) : el('div', { class: 'empty', text: 'No courses have been created yet.' }));
+      if (options.length && !options.some((course) => course.eligible)) {
+        rows.append(el('p', { class: 'field-hint', text: "None of these courses currently meet this student's programme, level, semester and prerequisite requirements." }));
+      }
     } catch (e) {
       logError('student-courses.options', e);
       rows.replaceChildren(el('div', { class: 'error-state', role: 'alert', text: friendlyError(e) }));
-    } finally { save.disabled = !optionsLoaded; }
+    } finally { updateSaveState(); }
   }
   async function saveSelection() {
     showMessage('', '');

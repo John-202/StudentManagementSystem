@@ -61,8 +61,9 @@ test('HOD student page supports cross-department transfers and validated course 
   fake.rpc('get_my_context', () => ({ data: hodCtx }));
   fake.rpc('update_student', () => ({ data: null }));
   fake.rpc('student_course_assignment_options', () => ({ data: [
-    { course_id: 'C1', code: 'CSC101', title: 'Intro', credit_units: 3, selected: true },
-    { course_id: 'C2', code: 'CSC102', title: 'Basics', credit_units: 3, selected: false },
+    { course_id: 'C1', code: 'CSC101', title: 'Intro', credit_units: 3, selected: true, eligible: true, reason: null },
+    { course_id: 'C2', code: 'CSC102', title: 'Basics', credit_units: 3, selected: false, eligible: true, reason: null },
+    { course_id: 'C3', code: 'CSC301', title: 'Advanced', credit_units: 3, selected: false, eligible: false, reason: 'Course is above the student level' },
   ] }));
   fake.rpc('assign_student_courses', () => ({ data: 2 }));
   fake.table('departments', () => ({ data: [{ id: 'D1', code: 'CSC', name: 'Computer Science' }, { id: 'D2', code: 'MTH', name: 'Mathematics' }] }));
@@ -91,6 +92,8 @@ test('HOD student page supports cross-department transfers and validated course 
   assert.equal(fake.rpcCalls.find((c) => c.name === 'update_student').args.p_fields.programme_id, 'P2');
   d.querySelector('button[aria-label="Assign courses to Ada Lovelace"]').click();
   await waitFor(() => d.querySelector('dialog input[type=checkbox]'));
+  assert.equal(d.querySelector('dialog input[value="C3"]').disabled, true);
+  assert.match(d.querySelector('dialog').textContent, /Course is above the student level/);
   d.querySelector('dialog input[value="C2"]').checked = true;
   btn(d, 'Assign and approve').click();
   await waitFor(() => fake.rpcCalls.find((c) => c.name === 'assign_student_courses'));

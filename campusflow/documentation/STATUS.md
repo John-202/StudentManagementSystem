@@ -4,7 +4,7 @@ Evidence base: **246 SQL assertions** (PostgreSQL 16, Supabase auth/storage emul
 
 Legend: **Done** = implemented and tested at the level above. **Config** = implemented; needs a live Supabase project (and a browser pass) before it can be called verified. **Partial**, **Not built**, **Policy** = needs institutional confirmation (the behaviour is implemented and configurable; the *value* is not assumed).
 
-## Backend (migrations 001-023)
+## Backend (migrations 001-024)
 | Feature | Class | Notes |
 |---|---|---|
 | Schema, constraints, indexes, audit and state-machine triggers | Done | 27 tables, RESTRICT on academic history |
