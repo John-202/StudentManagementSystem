@@ -36,7 +36,7 @@ This sets up a **demo/staging** system with sample data. Do not use it for real 
 Things to try: sign in as the student and open `admin/users.html` (you are sent to "Access denied"); suspend a user as admin and watch their next page load fail; open the browser's developer console: there should be no CSP errors.
 
 ## 4. What needs one more step
-- **Registering students / creating staff accounts from the screens** uses an Edge Function (it needs the Supabase CLI to deploy): see `documentation/DEPLOYMENT.md` section 4. Without it, those buttons report an error; everything else works.
+- **Registering students / creating staff accounts** uses the database RPCs in migrations 008 and 022. Apply the entire `database/all-in-one.sql` first.
 - **Invitation and password-reset emails** need SMTP configured in Supabase (the built-in sender is for testing and rate-limited).
 - **Putting it online** for others: publish the folder (without `database/ tests/ scripts/ supabase/ documentation/ deploy/`) to a static host, copy `deploy/_headers` to the site root, add your site address to Supabase Authentication -> URL Configuration.
 

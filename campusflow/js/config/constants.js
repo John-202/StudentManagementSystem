@@ -4,16 +4,16 @@ export const APP_ROOT = new URL('../../', import.meta.url);
 export const appUrl = (path) => new URL(path, APP_ROOT).href;
 
 export const ROLE_LABEL = Object.freeze({
-  system_admin: 'System Administrator', dept_admin: 'Department Administrator', hod: 'Head of Department', lecturer: 'Lecturer', student: 'Student',
+  system_admin: 'System Administrator', dept_admin: 'Department Administrator', hod: 'Head of Department', lecturer: 'Lecturer', student: 'Student', finance_officer: 'Finance Officer',
 });
 // Landing precedence for users holding several roles.
-export const ROLE_PRECEDENCE = Object.freeze(['system_admin', 'hod', 'dept_admin', 'lecturer', 'student']);
+export const ROLE_PRECEDENCE = Object.freeze(['system_admin', 'hod', 'dept_admin', 'lecturer', 'finance_officer', 'student']);
 export const ROLE_HOME = Object.freeze({
   system_admin: 'admin/dashboard.html', dept_admin: 'admin/dashboard.html', hod: 'hod/dashboard.html',
-  lecturer: 'lecturer/dashboard.html', student: 'student/dashboard.html',
+  lecturer: 'lecturer/dashboard.html', student: 'student/dashboard.html', finance_officer: 'finance/fees.html',
 });
 // URL area -> roles allowed to open pages in it (UX guard only; the database enforces the real rules).
 export const AREA_ROLES = Object.freeze({
-  admin: ['system_admin', 'dept_admin'], hod: ['hod'], lecturer: ['lecturer'], student: ['student'],
+  admin: ['system_admin', 'dept_admin'], hod: ['hod'], lecturer: ['lecturer'], student: ['student'], finance: ['finance_officer', 'system_admin'],
 });
 export const PASSWORD_MIN_LENGTH = 10; // Align with Supabase Auth > Password settings.

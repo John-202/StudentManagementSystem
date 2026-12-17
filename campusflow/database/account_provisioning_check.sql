@@ -1,5 +1,5 @@
--- Read-only preflight for account provisioning. Run in Supabase SQL Editor after migrations 001-018.
--- This checks database prerequisites only; it cannot verify or deploy the create-user Edge Function.
+-- Read-only preflight for account provisioning. Run in Supabase SQL Editor after migrations 001-022.
+-- This checks database prerequisites only.
 
 with required_functions(function_name, signature) as (
   values

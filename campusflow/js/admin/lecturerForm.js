@@ -8,14 +8,14 @@ const label = (s) => s.replace('_', ' ').replace(/^./, (c) => c.toUpperCase());
 
 export function openLecturerCreate({ departments }) {
   return openFormDialog({
-    title: 'Register lecturer', submitLabel: 'Register lecturer', intro: 'The lecturer receives an email invitation to set a password. A staff number is generated.',
+    title: 'Register lecturer', submitLabel: 'Register lecturer', intro: 'You will be shown a temporary password to give to the user. They must change it at first sign-in.',
     schema: { email: [(x) => v.required(x, 'Email'), v.email], first_name: [(x) => v.required(x, 'First name')], last_name: [(x) => v.required(x, 'Last name')], phone: [v.phone], department_id: [(x) => v.required(x, 'Department')] },
     fields: [{ id: 'email', label: 'Email', type: 'email', required: true, span2: true }, { id: 'first_name', label: 'First name', required: true }, { id: 'last_name', label: 'Last name', required: true },
       { id: 'title', label: 'Title', hint: 'e.g. Dr., Prof.' }, { id: 'phone', label: 'Phone', type: 'tel' },
       { id: 'department_id', label: 'Department', required: true, span2: true, options: [{ value: '', label: 'Select department' }, ...departments.map((d) => ({ value: d.id, label: d.name }))] }],
     async onSubmit(f) {
       const res = await createAccount({ email: f.email, first_name: f.first_name, last_name: f.last_name, phone: f.phone, role: 'lecturer', department_id: f.department_id, lecturer: { title: f.title } });
-      toast(`Lecturer registered. Staff number: ${res.identifier}. An invitation email was sent.`, 'success', 8000);
+      toast(`Lecturer registered. Staff number: ${res.identifier}.`, 'success', 8000);
     },
   });
 }

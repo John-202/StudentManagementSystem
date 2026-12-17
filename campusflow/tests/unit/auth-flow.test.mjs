@@ -40,17 +40,6 @@ test('password reset request: same outcome for known and unknown emails; only ra
   fake.auth.resetError = { message: 'User not found' }; await requestPasswordReset('ghost@u.test');                      // swallowed: no enumeration
   fake.auth.resetError = { message: 'email rate limit exceeded' }; await assert.rejects(() => requestPasswordReset('a@u.test'), (e) => /rate limit/.test(e.message));
 });
-test('createAccount explains when the Edge Function cannot be reached', async () => {
-  const { supabase } = await import('../../js/services/supabaseClient.js');
-  const { createAccount } = await import('../../js/services/adminService.js');
-  const original = supabase.functions.invoke;
-  supabase.functions.invoke = async () => ({ data: null, error: { context: { json: async () => { throw new Error('not a JSON response'); } } } });
-  try {
-    await assert.rejects(() => createAccount({ role: 'lecturer' }), /create-user Edge Function is deployed.*ALLOWED_ORIGIN/);
-  } finally {
-    supabase.functions.invoke = original;
-  }
-});
 test('changePassword: verifies the current password before updating', async () => {
   const { changePassword } = await auth();
   fake.reset(); dom(); await changePassword('a@u.test', 'old', 'NewPassw0rd!x'); assert.deepEqual(fake.auth.updates, [{ password: 'NewPassw0rd!x' }]);

@@ -13,8 +13,17 @@ export async function loadContext() {
 
 export async function signIn(email, password, remember) {
   setRemember(remember);
-  const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
-  if (error) throw error;
+  const id = email.trim();
+  if (id.includes('@')) {
+    const { error } = await supabase.auth.signInWithPassword({ email: id.toLowerCase(), password });
+    if (error) throw error;
+  } else {
+    const { data: found, error } = await supabase.rpc('login_email', { p_identifier: id, p_password: password });
+    if (error) throw new AppError('Sign-in is unavailable right now. Try again.');
+    if (!found) throw new AppError('Incorrect ID or password. After several failed tries, wait 15 minutes.');
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email: found, password });
+    if (signInError) throw signInError;
+  }
   const ctx = await loadContext();
   if (!ctx) { await supabase.auth.signOut(); throw new AppError('Your account is not set up yet. Contact your administrator.'); }
   if (ctx.status !== 'active') {

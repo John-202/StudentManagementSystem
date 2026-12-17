@@ -42,13 +42,21 @@ export async function listProgrammes() {
 }
 
 /** Account creation goes through the Edge Function (service role stays server-side). */
+// Temporary password: shown to the administrator once, never stored or emailed by the app.
+const tempPassword = () => 'Cf7!' + Array.from(crypto.getRandomValues(new Uint32Array(10)), (n) => 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789'[n % 55]).join('');
+const showPassword = (pw) => globalThis.window?.prompt('Temporary password. Copy it now and give it to the user privately; it is shown only once.', pw);
 export async function createAccount(body) {
-  const { data, error } = await supabase.functions.invoke('create-user', { body });
-  if (error) {
-    let msg = ''; try { msg = (await error.context.json()).error; } catch { /* non-JSON failure */ }
-    throw new AppError(msg || 'Could not reach the account-creation service. Confirm the create-user Edge Function is deployed and ALLOWED_ORIGIN exactly matches this site URL.');
-  }
+  const pw = tempPassword();
+  const { data, error } = await supabase.rpc('create_account', { p_payload: body, p_password: pw });
+  if (error) throw error.code === 'P0001' ? new AppError(error.message) : error;
+  showPassword(pw);
   return data;
+}
+export async function resetToTempPassword(userId) {
+  const pw = tempPassword();
+  const { error } = await supabase.rpc('admin_set_temp_password', { p_user: userId, p_password: pw });
+  if (error) throw error;
+  showPassword(pw);
 }
 export async function updateStudent(id, fields) { const { error } = await supabase.rpc('update_student', { p_id: id, p_fields: fields }); if (error) throw error; }
 export async function setAccountStatus(userId, status) { const { error } = await supabase.rpc('set_account_status', { p_user: userId, p_status: status }); if (error) throw error; }

@@ -1,6 +1,6 @@
 # CampusFlow Database
 
-Generated from the live catalogue after applying migrations 001-018 (re-generate after schema changes). All objects live in `public`; RLS is enabled on every table.
+Generated from the live catalogue after applying migrations 001-022 (re-generate after schema changes). All objects live in `public`; RLS is enabled on every table.
 
 ## Tables and Row Level Security policies
 
@@ -50,7 +50,7 @@ Writes: only the tables listed in `tests/security_audit.sql` section 5 accept di
 
 `_active_semester_json`, `_assert_registration_open`, `_fan_out_announcement`, `_has_passed`, `_notify`, `_semester_json`, `_setting_bool`, `_setting_num`, `_validate_registration`, `compute_grade`
 
-`authenticated` functions are `SECURITY DEFINER` (or policy helpers) with a pinned `search_path`; RPCs re-check the caller inside, and policy helpers (`has_permission`, `current_student_id`, ...) are executable because policies evaluate them as the caller. `service_role only` functions (`provision_user`, `has_permission_for`, `_next_identifier`) are reachable only from the Edge Function.
+`authenticated` functions are `SECURITY DEFINER` (or policy helpers) with a pinned `search_path`; RPCs re-check the caller inside, and policy helpers (`has_permission`, `current_student_id`, ...) are executable because policies evaluate them as the caller. `service_role only` functions (`provision_user`, `has_permission_for`, `_next_identifier`) are retained for compatibility; migration 022 also provides database-side account creation through `create_account`.
 
 ## Migrations (apply in order)
 
@@ -74,6 +74,10 @@ Writes: only the tables listed in `tests/security_audit.sql` section 5 accept di
 | 016 | Security hardening from the F1 review |
 | 017 | Set-based RLS (performance) and report scope |
 | 018 | Role dashboard RPCs (one scoped request per dashboard) |
+| 019 | Finance role, invoice/payment tables, statement view and RPCs |
+| 020 | Original ID-login lookup support |
+| 021 | Invitation and password-activation profile handling |
+| 022 | Database-only account creation, temporary passwords and ID sign-in |
 
 Migrations are forward-only. After a production deployment, never edit an applied file; add a new migration.
 

@@ -7,7 +7,7 @@ export const NAV = {
     { id: 'lecturers', label: 'Lecturers', icon: 'users', href: 'admin/lecturers.html' }, { id: 'departments', label: 'Departments', icon: 'building-2', href: 'admin/departments.html' },
     { id: 'programmes', label: 'Programmes', icon: 'book-open', href: 'admin/programmes.html' }, { id: 'courses', label: 'Courses', icon: 'library', href: 'admin/courses.html' },
     { id: 'sessions', label: 'Academic Sessions', icon: 'calendar-range', href: 'admin/academic-sessions.html' }, { id: 'announcements', label: 'Announcements', icon: 'megaphone', href: 'admin/announcements.html' },
-    { id: 'reports', label: 'Reports', icon: 'chart-column', href: 'admin/reports.html' }, { id: 'audit', label: 'Audit Logs', icon: 'scroll-text', href: 'admin/audit-logs.html' },
+    { id: 'reports', label: 'Reports', icon: 'chart-column', href: 'admin/reports.html' }, { id: 'fees', label: 'Finance', icon: 'wallet', href: 'finance/fees.html' }, { id: 'audit', label: 'Audit Logs', icon: 'scroll-text', href: 'admin/audit-logs.html' },
     { id: 'settings', label: 'Settings', icon: 'settings', href: 'admin/settings.html' },
   ],
   dept_admin: [
@@ -26,10 +26,12 @@ export const NAV = {
     { id: 'courses', label: 'My Courses', icon: 'book-open', href: 'lecturer/my-courses.html' }, { id: 'students', label: 'Students', icon: 'graduation-cap', href: 'lecturer/students.html' },
     { id: 'results', label: 'Results', icon: 'file-check', href: 'lecturer/results-management.html' }, { id: 'announcements', label: 'Announcements', icon: 'megaphone', href: 'lecturer/announcements.html' },
   ],
+  finance_officer: [{ id: 'fees', label: 'Fees & Payments', icon: 'wallet', href: 'finance/fees.html' }],
   student: [
     { ...D, href: 'student/dashboard.html' },
     { id: 'profile', label: 'My Profile', icon: 'user', href: 'student/profile.html' }, { id: 'courses', label: 'Courses', icon: 'library', href: 'student/courses.html' },
     { id: 'registration', label: 'Registration', icon: 'clipboard-check', href: 'student/registration.html' }, { id: 'results', label: 'Results', icon: 'award', href: 'student/results.html' },
+    { id: 'fees', label: 'Fees', icon: 'wallet', href: 'student/fees.html' },
     { id: 'announcements', label: 'Announcements', icon: 'megaphone', href: 'student/announcements.html' },
   ],
 };

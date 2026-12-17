@@ -4,13 +4,13 @@ Evidence base: **246 SQL assertions** (PostgreSQL 16, Supabase auth/storage emul
 
 Legend: **Done** = implemented and tested at the level above. **Config** = implemented; needs a live Supabase project (and a browser pass) before it can be called verified. **Partial**, **Not built**, **Policy** = needs institutional confirmation (the behaviour is implemented and configurable; the *value* is not assumed).
 
-## Backend (migrations 001-018)
+## Backend (migrations 001-022)
 | Feature | Class | Notes |
 |---|---|---|
 | Schema, constraints, indexes, audit and state-machine triggers | Done | 27 tables, RESTRICT on academic history |
 | RBAC (5 roles, scoped permissions) and RLS on every table | Done | audit proves RLS everywhere; 44 policies |
 | Registration, scoring, approval, publication, amendment, GPA, announcements, assignments, reports, audit queries (RPCs) | Done | 90 API-callable functions; all definers pin `search_path` |
-| Account provisioning (`provision_user`) + Edge Function `create-user` | Done (SQL) / Config (function) | function has never been executed (needs Deno + Supabase + SMTP) |
+| Account provisioning (`create_account`, `provision_user`, temporary passwords) | Config | database RPCs implemented; live Supabase Auth execution unverified |
 | Avatar bucket + Storage policies | Config | policies tested against an emulation only |
 | Scheduled announcement release | Config | needs the pg_cron job (DEPLOYMENT.md 2) |
 | Security hardening and RLS performance (016, 017) | Done | 14-24 s queries now 15-16 ms |

@@ -8,7 +8,7 @@ Browser (static HTML + CSS + vanilla ES modules, no build)
   services/    (supabaseClient, adminService, studentService, resultsService, announcementService, reportService, profileService, auditService)
   auth/ guards/ validations/ utils/ config/                     <- sessions, route guards (UX), pure rules, helpers
         |  HTTPS (publishable key + user JWT)
-Supabase:  Auth (GoTrue)  |  PostgREST (tables via RLS, RPC)  |  Storage (avatars)  |  Edge Function create-user (service role)
+Supabase:  Auth (GoTrue)  |  PostgREST (tables via RLS, RPC)  |  Storage (avatars)
         |
 PostgreSQL: 27 tables, 44 RLS policies, 107 callable functions, 40 triggers  <- the authority for every rule
 ```
@@ -21,7 +21,7 @@ PostgreSQL: 27 tables, 44 RLS policies, 107 callable functions, 40 triggers  <- 
 
 ## Key flows
 - **Sign-in**: `signInWithPassword` -> `get_my_context()` (profile status, roles, permissions from the DB; never from the browser) -> redirect by role precedence. Every protected page calls `guardPage()`: server-validated user, active account, area allowed, else redirect.
-- **Account creation**: admin UI -> Edge Function (verifies JWT, pre-authorises, invites by email) -> `provision_user()` (authorises again in SQL, creates profile/role/student or lecturer atomically, generates the ID) -> compensating delete of the auth user on failure.
+- **Account creation**: admin UI -> `create_account()` (verifies the caller in SQL, creates the Auth user and profile atomically, assigns the role and generates the ID) -> temporary password shown once to the administrator.
 - **Registration**: `get_available_courses` -> `save_registration_draft` (window, programme/level/semester fit, prerequisites, credit max) -> `submit_registration` (min credits, policy configured) -> `review_registration` (department admin/HOD) -> approved.
 - **Results**: lecturer `save_scores` -> `submit_results` (scale frozen on each result) -> HOD `review_results` -> `publish_results` (students and notifications) -> `amend_result` (reason, different requester, audited, grade recomputed from the frozen scale).
 - **Announcements**: `save_announcement` (draft) -> `publish_announcement` (now or scheduled; set-based notification fan-out) -> `release_due_announcements` (pg_cron/app) -> `archive_announcement`.

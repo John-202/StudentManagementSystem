@@ -35,7 +35,7 @@ if (!isConfigured || !supabase) {
     e.preventDefault(); if (busy) return;
     showFormMessage(msg, 'error', '');
     const values = { email: form.elements.email.value, password: form.elements.password.value };
-    if (!applyErrors(form, validate(values, { email: [(v) => required(v, 'Email'), email], password: [(v) => required(v, 'Password')] }))) return;
+    if (!applyErrors(form, validate(values, { email: [(v) => required(v, 'Email or ID'), (v) => (v.includes('@') ? email(v) : null)], password: [(v) => required(v, 'Password')] }))) return;
     busy = true; setBusy(submit, true, 'Signing in…');
     try {
       const ctx = await signIn(values.email, values.password, form.elements.remember.checked);

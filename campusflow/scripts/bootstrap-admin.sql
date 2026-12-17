@@ -1,7 +1,7 @@
 -- Create the FIRST System Administrator. Run once, as the database owner (SQL editor "postgres" role or psql), AFTER creating the user in
 -- Supabase Auth (Dashboard > Authentication > Add user, with "Auto confirm" and a strong password).
 --   psql "$DATABASE_URL" -v admin_email='you@example.edu' -v first='Ada' -v last='Admin' -f scripts/bootstrap-admin.sql
--- Refuses (non-zero exit) if the user does not exist or a system administrator already exists; all later accounts go through the create-user Edge Function.
+-- Refuses (non-zero exit) if the user does not exist or a system administrator already exists; all later accounts go through database provisioning RPCs.
 \set ON_ERROR_STOP on
 select coalesce((select id::text from auth.users where lower(email) = lower(:'admin_email') limit 1), '') as uid \gset
 select (:'uid' = '') as missing \gset

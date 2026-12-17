@@ -5,10 +5,10 @@ Tick each box in staging, then production. Items marked (A) need institutional a
 - [ ] Public sign-ups disabled; email confirmation on; custom SMTP verified (invite + reset delivered)
 - [ ] Password rules >= 10 chars; leaked-password protection on if available; MFA enabled for administrators
 - [ ] Site URL and redirect allow-list contain only the production origin(s)
-- [ ] Migrations 001-018 applied in order; `bash tests/run-db-tests.sh ... --supabase` passes on a branch
+- [ ] Migrations 001-022 applied in order; `bash tests/run-db-tests.sh ... --supabase` passes on a branch
 - [ ] `tests/security_audit.sql` sections 1-4 empty on the target database
 - [ ] `avatars` bucket private, 2 MB, images only; Storage policies present
-- [ ] Edge Function `create-user` deployed, JWT verification ON, secrets set, ALLOWED_ORIGIN exact
+- [ ] Database account-provisioning RPCs `create_account` and `admin_set_temp_password` installed
 - [ ] `pg_cron` job `release-announcements` scheduled
 - [ ] First administrator created with `scripts/bootstrap-admin.sql`; dev seed NOT loaded
 

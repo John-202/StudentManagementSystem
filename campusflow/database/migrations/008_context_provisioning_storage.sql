@@ -66,7 +66,7 @@ declare v_role text := p_payload->>'role'; v_dept uuid := nullif(p_payload->>'de
 begin
   select email into v_email from auth.users where id = p_user;
   if v_email is null then raise exception 'Auth user not found'; end if;
-  if v_role not in ('student', 'lecturer', 'dept_admin', 'hod', 'system_admin') then raise exception 'Unknown role'; end if;
+  if v_role not in ('student', 'lecturer', 'dept_admin', 'hod', 'finance_officer', 'system_admin') then raise exception 'Unknown role'; end if;
   v_ok := case v_role
       when 'student'  then public.has_permission_for(p_actor, 'students.manage', v_dept)
       when 'lecturer' then public.has_permission_for(p_actor, 'lecturers.manage', v_dept)
@@ -79,7 +79,7 @@ begin
     values (p_user, v_email, p_payload->>'first_name', p_payload->>'last_name', nullif(p_payload->>'phone', ''), 'active');
   select id into v_role_id from public.roles where code = v_role;
   insert into public.user_roles (user_id, role_id, department_id, granted_by)
-    values (p_user, v_role_id, case when v_role in ('dept_admin', 'hod') then v_dept end, p_actor);
+    values (p_user, v_role_id, case when v_role in ('student', 'lecturer', 'dept_admin', 'hod') then v_dept end, p_actor);
 
   if v_role = 'student' then
     v_year := (s->>'admission_year')::int;

@@ -13,7 +13,7 @@ export async function openStudentForm({ mode, student = null, departments, progr
   const progFor = (deptId) => [{ value: '', label: 'Select programme' }, ...programmes.filter((p) => p.department_id === deptId).map((p) => ({ value: p.id, label: p.name }))];
   const s = student ?? {};
   const fields = [
-    ...(create ? [{ id: 'email', label: 'Email', type: 'email', required: true, autocomplete: 'off', span2: true, hint: 'An invitation to set a password is sent here.' }] : []),
+    ...(create ? [{ id: 'email', label: 'Email', type: 'email', required: true, autocomplete: 'off', span2: true, hint: '' }] : []),
     { id: 'first_name', label: 'First name', required: true, value: s.first_name ?? '' },
     { id: 'middle_name', label: 'Middle name', value: s.middle_name ?? '' },
     { id: 'last_name', label: 'Last name', required: true, value: s.last_name ?? '' },
@@ -40,7 +40,7 @@ export async function openStudentForm({ mode, student = null, departments, progr
       if (create) {
         const res = await createAccount({ email: v.email, first_name: v.first_name, last_name: v.last_name, phone: v.phone, role: 'student', department_id: v.department_id,
           student: { middle_name: v.middle_name, gender: v.gender, date_of_birth: v.date_of_birth, address: v.address, programme_id: v.programme_id, level: Number(v.level), admission_year: Number(v.admission_year) } });
-        toast(`Student registered. ID: ${res.identifier}. An invitation email was sent.`, 'success', 8000);
+        toast(`Student registered. ID: ${res.identifier}.`, 'success', 8000);
       } else {
         await updateStudent(s.id, { first_name: v.first_name, middle_name: v.middle_name, last_name: v.last_name, gender: v.gender, date_of_birth: v.date_of_birth,
           phone: v.phone, address: v.address, programme_id: v.programme_id, level: Number(v.level), academic_status: v.academic_status });

@@ -5,7 +5,7 @@ import { AREA_ROLES, ROLE_HOME, ROLE_PRECEDENCE } from '../config/constants.js';
 export const roleCodes = (ctx) => (ctx?.roles ?? []).map((r) => r.code);
 export const primaryRole = (ctx) => ROLE_PRECEDENCE.find((r) => roleCodes(ctx).includes(r)) ?? null;
 export const homePath = (ctx) => { const r = primaryRole(ctx); return r ? ROLE_HOME[r] : null; };
-export const areaOf = (pathname) => pathname.match(/\/(admin|hod|lecturer|student)\/[^/]*$/)?.[1] ?? null;
+export const areaOf = (pathname) => pathname.match(/\/(admin|hod|lecturer|student|finance)\/[^/]*$/)?.[1] ?? null;
 export const canAccessArea = (ctx, area) => !area || AREA_ROLES[area].some((r) => roleCodes(ctx).includes(r));
 export const roleForArea = (ctx, area) => ROLE_PRECEDENCE.find((r) => AREA_ROLES[area]?.includes(r) && roleCodes(ctx).includes(r)) ?? null;
 

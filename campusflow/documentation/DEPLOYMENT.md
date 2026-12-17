@@ -4,7 +4,7 @@ CampusFlow is a static site (no build step) plus a Supabase project. Nothing bel
 
 ## 1. Supabase project
 1. Create a project (choose a region close to users; paid plan recommended for daily backups/PITR, no pausing, and custom SMTP limits).
-2. **Authentication > Providers > Email**: enable, **disable public sign-ups** (the toggle is called "Allow new users to sign up" / "Enable signups" depending on dashboard version) because every account is created by an administrator through the Edge Function. Keep "Confirm email" on.
+2. **Authentication > Providers > Email**: enable, **disable public sign-ups** (the toggle is called "Allow new users to sign up" / "Enable signups" depending on dashboard version) because every account is created by an administrator through database RPCs. Keep "Confirm email" on.
 3. **Authentication > Password**: minimum length >= 10 and required character classes (the client policy is 10 chars with upper/lower/digit); enable leaked-password protection if your plan offers it.
 4. **Authentication > URL configuration**: Site URL = your production origin; Redirect URLs allow-list: `https://<origin>/reset-password.html` (used for password reset and invitations). Remove wildcard entries.
 5. **Authentication > SMTP**: configure a real SMTP provider (the built-in mailer is for testing only and heavily rate-limited). Customise the Invite and Reset templates. Test both.
@@ -30,14 +30,8 @@ psql "$DATABASE_URL" -v admin_email='you@example.edu' -v first='Ada' -v last='Ad
 ```
 It refuses (exit code 3) if the user does not exist or an administrator already exists. All other accounts are created from the UI.
 
-## 4. Edge Function (account creation)
-```
-supabase link --project-ref <project-ref>   # once, if the CLI is not linked
-supabase functions deploy create-user          # keep JWT verification ON
-supabase secrets set ALLOWED_ORIGIN=https://<origin> INVITE_REDIRECT_URL=https://<origin>/reset-password.html
-```
-`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected by the platform. The service-role key must never appear in the repository, the static host or the browser.
-For local testing, set `ALLOWED_ORIGIN` to the exact origin in the browser address bar (for example `http://127.0.0.1:8080`) and set/allow the matching reset-password redirect URL. Invitation emails also require working Supabase Auth SMTP settings. Run `database/account_provisioning_check.sql` in SQL Editor to verify database prerequisites; it does not deploy the Edge Function.
+## 4. Account provisioning
+Account creation and temporary-password reset are performed by the database RPCs in migrations 021-022. The service role is not required by the static site and must never appear in the repository or browser. Configure Supabase Auth SMTP for password-reset and invitation emails, and allow the production/reset redirect URLs. Run `database/account_provisioning_check.sql` in SQL Editor to verify database prerequisites.
 
 ## 5. Frontend
 1. `cp .env.example .env`; set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (Settings > API; the publishable/anon key is public by design).

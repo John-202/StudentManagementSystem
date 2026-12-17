@@ -1,4 +1,4 @@
 export const ENV = {
-  "SUPABASE_URL": "https://sobmnpvscbcqthgmbjxx.supabase.co",
-  "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_jgu0UmFcgetHfpFAD_NxkA_EyAsxqC0"
+  "SUPABASE_URL": "https://vbhnqdozvysaoxftndot.supabase.co",
+  "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_RmfwK4hCONwuixnbRslmow_C5RuOv-q"
 };

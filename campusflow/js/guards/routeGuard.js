@@ -16,6 +16,8 @@ export async function guardPage() {
   let ctx;
   try { ctx = await loadContext(); } catch (e) { logError('guard.context', e); return go('session-expired.html'); }
   if (!ctx || ctx.status !== 'active') { await supabase.auth.signOut(); return go('login.html?reason=inactive'); }
+  const { data: mustChange } = await supabase.rpc('my_must_change_password');
+  if (mustChange === true) return go('reset-password.html');
   if (!canAccessArea(ctx, areaOf(window.location.pathname))) return go('unauthorized.html');
 
   supabase.auth.onAuthStateChange((event) => {

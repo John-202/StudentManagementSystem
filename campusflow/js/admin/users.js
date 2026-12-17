@@ -5,7 +5,7 @@ import { confirmDialog } from '../components/modal.js';
 import { toast } from '../components/toast.js';
 import { openUserForm } from './userForm.js';
 import { openRolesDialog } from './rolesDialog.js';
-import { listUsers, listDepartments, setAccountStatus } from '../services/adminService.js';
+import { listUsers, listDepartments, setAccountStatus, resetToTempPassword } from '../services/adminService.js';
 import { areaOf, roleForArea, can } from '../guards/access.js';
 import { ROLE_LABEL } from '../config/constants.js';
 import { el, icon, refreshIcons } from '../utils/dom.js';
@@ -36,9 +36,15 @@ import { friendlyError, logError } from '../utils/errors.js';
           on: { click: async () => { await openRolesDialog({ user: r, departments }); table.reload(); } } }) : null,
         r.id === ctx.user_id ? el('span', { class: 'muted', text: 'You' })
         : el('button', { type: 'button', class: `btn btn-sm ${r.status === 'active' ? 'btn-danger' : ''}`, text: r.status === 'active' ? 'Suspend' : 'Activate',
-            'aria-label': `${r.status === 'active' ? 'Suspend' : 'Activate'} ${r.first_name} ${r.last_name}`, on: { click: () => toggle(r) } })) },
+            'aria-label': `${r.status === 'active' ? 'Suspend' : 'Activate'} ${r.first_name} ${r.last_name}`, on: { click: () => toggle(r) } }),
+        r.id === ctx.user_id ? null : el('button', { type: 'button', class: 'btn btn-secondary btn-sm', text: 'Reset password', on: { click: () => reset(r) } })) },
     ],
   });
+  async function reset(r) {
+    if (!(await confirmDialog({ title: 'Reset password?', confirmText: 'Reset', message: `${r.first_name} ${r.last_name} will be signed out and must use a temporary password.` }))) return;
+    try { await resetToTempPassword(r.id); table.reload(); }
+    catch (e) { logError('users.reset', e); toast(friendlyError(e), 'error'); }
+  }
   async function toggle(r) {
     const suspend = r.status === 'active';
     if (!(await confirmDialog({ title: suspend ? 'Suspend account?' : 'Activate account?', danger: suspend, confirmText: suspend ? 'Suspend' : 'Activate',
