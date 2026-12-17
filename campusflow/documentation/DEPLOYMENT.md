@@ -32,10 +32,12 @@ It refuses (exit code 3) if the user does not exist or an administrator already 
 
 ## 4. Edge Function (account creation)
 ```
+supabase link --project-ref <project-ref>   # once, if the CLI is not linked
 supabase functions deploy create-user          # keep JWT verification ON
 supabase secrets set ALLOWED_ORIGIN=https://<origin> INVITE_REDIRECT_URL=https://<origin>/reset-password.html
 ```
 `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected by the platform. The service-role key must never appear in the repository, the static host or the browser.
+For local testing, set `ALLOWED_ORIGIN` to the exact origin in the browser address bar (for example `http://127.0.0.1:8080`) and set/allow the matching reset-password redirect URL. Invitation emails also require working Supabase Auth SMTP settings. Run `database/account_provisioning_check.sql` in SQL Editor to verify database prerequisites; it does not deploy the Edge Function.
 
 ## 5. Frontend
 1. `cp .env.example .env`; set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (Settings > API; the publishable/anon key is public by design).

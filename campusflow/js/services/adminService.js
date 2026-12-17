@@ -46,7 +46,7 @@ export async function createAccount(body) {
   const { data, error } = await supabase.functions.invoke('create-user', { body });
   if (error) {
     let msg = ''; try { msg = (await error.context.json()).error; } catch { /* non-JSON failure */ }
-    throw new AppError(msg || 'The account could not be created.');
+    throw new AppError(msg || 'Could not reach the account-creation service. Confirm the create-user Edge Function is deployed and ALLOWED_ORIGIN exactly matches this site URL.');
   }
   return data;
 }

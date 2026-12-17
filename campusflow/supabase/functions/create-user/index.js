@@ -40,7 +40,11 @@ Deno.serve(async (req) => {
                : payload.role === 'lecturer' ? [['lecturers.manage', dept]]
                : [['roles.assign', null], ['users.manage', null]];
   for (const [code, d] of checks) {
-    const { data: ok } = await admin.rpc('has_permission_for', { p_user: caller.user.id, p_code: code, p_department: d });
+    const { data: ok, error: permissionErr } = await admin.rpc('has_permission_for', { p_user: caller.user.id, p_code: code, p_department: d });
+    if (permissionErr) {
+      console.error('permission check failed', permissionErr.message);
+      return json(500, { error: 'Account service is not configured. Apply the database migrations and check the Edge Function logs.' });
+    }
     if (!ok) return json(403, { error: 'You are not allowed to create this kind of account' });
   }
 
@@ -49,7 +53,7 @@ Deno.serve(async (req) => {
     redirectTo: Deno.env.get('INVITE_REDIRECT_URL') ?? undefined });
   if (inviteErr || !invited?.user) {
     console.error('invite failed', inviteErr?.message);
-    return json(409, { error: 'Could not create the account (it may already exist)' });
+    return json(502, { error: 'Could not send the invitation. Check Auth email/SMTP settings and whether the account already exists.' });
   }
   const { data: result, error: provErr } = await admin.rpc('provision_user',
     { p_user: invited.user.id, p_actor: caller.user.id, p_payload: payload });
