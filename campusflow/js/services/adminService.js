@@ -2,6 +2,7 @@
 import { supabase } from './supabaseClient.js';
 import { sanitizeSearch } from '../utils/search.js';
 import { AppError } from '../utils/errors.js';
+import { FINANCE_ROLES } from '../validations/studentRules.js';
 
 const range = (page, size) => [(page - 1) * size, page * size - 1];
 
@@ -39,6 +40,20 @@ export async function listDepartments() {
 export async function listFinanceUnits() {
   const { data, error } = await supabase.from('finance_units').select('id,code,name').eq('is_active', true).order('name');
   if (error) throw error; return data;
+}
+export async function listFinanceStaff() {
+  const { data: assignments, error } = await supabase.from('user_roles')
+    .select('id,user_id,finance_unit_id,granted_at,roles!inner(code),finance_units(name)')
+    .in('roles.code', [...FINANCE_ROLES, 'finance_officer'])
+    .order('granted_at', { ascending: false });
+  if (error) throw error;
+  if (!assignments?.length) return [];
+  const userIds = [...new Set(assignments.map((row) => row.user_id))];
+  const { data: profiles, error: profileError } = await supabase.from('profiles')
+    .select('id,email,first_name,last_name,status').in('id', userIds);
+  if (profileError) throw profileError;
+  const byId = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
+  return assignments.map((row) => ({ ...row, profile: byId.get(row.user_id) }));
 }
 export async function listProgrammes() {
   const { data, error } = await supabase.from('programmes').select('id,code,name,department_id,max_level').eq('is_active', true).order('name');

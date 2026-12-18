@@ -1,9 +1,12 @@
 import { guardPage } from '../guards/routeGuard.js';
 import { mountShell } from '../components/shell.js';
 import { can, canFinance, roleForArea } from '../guards/access.js';
+import { listFinanceStaff } from '../services/adminService.js';
 import { supabase } from '../services/supabaseClient.js';
 import { el } from '../utils/dom.js';
 import { friendlyError, logError } from '../utils/errors.js';
+import { ROLE_LABEL } from '../config/constants.js';
+import { openAssignFinanceRoleForm, openFinanceAccountForm } from './staffDialogs.js';
 
 const staff = location.pathname.includes('/finance/');
 const node = (tag, text, attrs = {}) => el(tag, { ...attrs, text });
@@ -54,6 +57,10 @@ if (ctx) {
       window.alert(friendlyError(error));
       return;
     }
+    try { await load(); }
+    catch (e) { logError('finance.refresh', e); window.alert(friendlyError(e)); }
+  };
+  const reloadPage = async () => {
     try { await load(); }
     catch (e) { logError('finance.refresh', e); window.alert(friendlyError(e)); }
   };
@@ -146,6 +153,7 @@ if (ctx) {
     if (error) throw error;
     const invoices = data ?? [];
     const units = staff ? await loadUnits() : [];
+    const financeStaff = isSystemAdmin ? await listFinanceStaff() : [];
     const unitName = new Map(units.map((u) => [u.id, u.name]));
     let transactions = [];
     let payments = [];
@@ -232,6 +240,21 @@ if (ctx) {
         node('td', details),
       ]);
     });
+    const financeStaffRows = financeStaff.map((assignment) => {
+      const profile = assignment.profile ?? {};
+      return box('tr', [
+        node('td', `${profile.first_name ?? ''} ${profile.last_name ?? ''}`.trim()),
+        node('td', profile.email ?? ''),
+        node('td', ROLE_LABEL[assignment.roles?.code] ?? assignment.roles?.code ?? ''),
+        node('td', assignment.finance_units?.name ?? 'Legacy / unscoped'),
+        node('td', profile.status ?? ''),
+        box('td', profile.email ? [
+          button('Add role/unit', async () => {
+            if (await openAssignFinanceRoleForm({ financeUnits: units, email: profile.email })) await reloadPage();
+          }),
+        ] : []),
+      ]);
+    });
     const invoiceUnits = units.filter((u) => hasFinanceAccess('finance.invoice.create', u.id));
     const transactionCreateUnits = units.filter((u) => [
       'finance.transaction.create', 'finance.expense.record', 'finance.refund.request', 'finance.adjustment.request',
@@ -240,6 +263,14 @@ if (ctx) {
       ...(invoiceUnits.length ? [button('New invoice', () => createInvoice(units))] : []),
       ...(transactionCreateUnits.length ? [button('New transaction', () => createTransaction(units))] : []),
       ...(isSystemAdmin ? [button('Add Finance unit', addFinanceUnit)] : []),
+      ...(isSystemAdmin && units.length ? [
+        button('Create Finance account', async () => {
+          if (await openFinanceAccountForm({ financeUnits: units })) await reloadPage();
+        }),
+        button('Assign Finance role', async () => {
+          if (await openAssignFinanceRoleForm({ financeUnits: units })) await reloadPage();
+        }),
+      ] : []),
     ] : [];
     host.replaceChildren(
       node('p', `Paid: ${total('paid')} · Outstanding: ${total('balance')}`, { class: 'card' }),
@@ -250,6 +281,16 @@ if (ctx) {
         ? box('div', [box('table', [box('tr', invoiceHead.map((heading) => node('th', heading))), ...invoiceRows], { class: 'table' })], { style: 'overflow-x:auto' })
         : node('p', 'No invoices yet.', { class: 'empty' }),
       ...(staff ? [
+        ...(isSystemAdmin ? [
+          node('h2', 'Finance staff'),
+          node('p', 'Create accounts or assign Finance roles and units here. Only System Administrators can manage Finance access.', { class: 'muted' }),
+          financeStaff.length
+            ? box('div', [box('table', [
+              box('tr', ['Name', 'Email', 'Role', 'Finance unit', 'Account status', ''].map((heading) => node('th', heading))),
+              ...financeStaffRows,
+            ], { class: 'table' })], { style: 'overflow-x:auto' })
+            : node('p', 'No Finance staff accounts yet.', { class: 'empty' }),
+        ] : []),
         node('h2', 'Student payment receipts'),
         payments.length
           ? box('div', [box('table', [
