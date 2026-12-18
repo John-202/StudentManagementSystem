@@ -32,11 +32,13 @@ export function mountShell({ ctx, role, title, crumbs = [], activeId = 'dashboar
   const menuBtn = el('button', { type: 'button', class: 'icon-btn menu-btn', 'aria-label': 'Open navigation', 'aria-controls': 'sidebar', 'aria-expanded': 'false',
     on: { click: () => { const o = app.classList.toggle('nav-open'); menuBtn.setAttribute('aria-expanded', String(o)); } } }, icon('menu'));
   const dot = el('span', { class: 'count-dot hidden', 'aria-hidden': 'true' });
-  const bellBtn = el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Notifications', 'aria-haspopup': 'true', 'aria-expanded': 'false' }, icon('bell'), dot);
+  const notificationsUrl = appUrl(`${ROLE_HOME[role].split('/')[0]}/notifications.html`);
+  const bellBtn = el('a', { class: 'icon-btn', href: notificationsUrl, 'aria-label': 'Notifications' }, icon('bell'), dot);
+  const previewBtn = el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Open recent notifications', 'aria-haspopup': 'true', 'aria-expanded': 'false' }, icon('chevron-down'));
   const notifList = el('div', { 'aria-live': 'polite' });
   const markAll = el('button', { type: 'button', class: 'dropdown-item', text: 'Mark all as read',
     on: { click: async () => { try { await notifications.markAllRead(); dot.classList.add('hidden'); await loadNotifs(); } catch (e) { logError('notif.markAll', e); toast(friendlyError(e), 'error'); } } } });
-  const viewAll = el('a', { class: 'dropdown-item', href: appUrl(`${ROLE_HOME[role].split('/')[0]}/notifications.html`), text: 'View all notifications' });
+  const viewAll = el('a', { class: 'dropdown-item', href: notificationsUrl, text: 'View all notifications' });
   const bellMenu = el('div', { class: 'dropdown-menu hidden', role: 'region', 'aria-label': 'Recent notifications' }, notifList, markAll, viewAll);
 
   async function loadNotifs() {
@@ -65,8 +67,8 @@ export function mountShell({ ctx, role, title, crumbs = [], activeId = 'dashboar
     el('div', { class: 'topbar-title' },
       el('div', { class: 'crumbs', 'aria-label': 'Breadcrumb' }, crumbs.map((c) => el('span', { text: c }))), el('h1', { text: title })),
     el('div', { class: 'topbar-actions' },
-      el('div', { class: 'dropdown' }, bellBtn, bellMenu), el('div', { class: 'dropdown' }, profBtn, profMenu)));
-  attachDropdown(bellBtn, bellMenu, loadNotifs); attachDropdown(profBtn, profMenu);
+      bellBtn, el('div', { class: 'dropdown' }, previewBtn, bellMenu), el('div', { class: 'dropdown' }, profBtn, profMenu)));
+  attachDropdown(previewBtn, bellMenu, loadNotifs); attachDropdown(profBtn, profMenu);
 
   const main = el('main', { class: 'main', id: 'main', tabindex: '-1' });
   const footer = el('footer', { class: 'footer' }, el('span', { text: `${APP.name} · ${APP.tagline}` }), el('span', { text: `v${APP.version} · © ${new Date().getFullYear()} ${APP.name}` }));

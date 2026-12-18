@@ -77,6 +77,21 @@ test('Feed: queries only live, unexpired items; renders bodies as text; shell li
   assert.equal(d.querySelectorAll('article b').length, 0); assert.match(d.querySelector('article').textContent, /<b>bold\?<\/b>/); assert.match(d.querySelector('[role=status]').textContent, /Page 1 of 2 · 9 announcements/);
   assert.equal(btn(d, 'Newer').disabled, true); assert.equal(btn(d, 'Older').disabled, false);
   assert.ok(d.querySelector('a[href$="/student/notifications.html"]'), 'bell menu links to the role\'s notification page');
+  assert.match(d.querySelector('.topbar a[aria-label="Notifications"]')?.getAttribute('href') ?? '', /\/student\/notifications\.html$/);
+  assert.ok(d.querySelector('button[aria-label="Open recent notifications"]'), 'recent-notifications preview remains available separately');
+});
+
+test('Finance staff notification route opens the notification centre from the bell', async () => {
+  fake.reset();
+  const ctxFinance = { ...base, roles: [{ code: 'finance_cashier', finance_unit_id: 'F1' }], permissions: [{ code: 'finance.read', scope: 'department', finance_unit_id: 'F1' }] };
+  const d = boot('finance/notifications.html');
+  fake.rpc('get_my_context', () => ({ data: ctxFinance }));
+  fake.rpc('release_due_announcements', () => ({ data: 0 }));
+  fake.table('notifications', () => ({ count: 0, data: [] }));
+  await load('pages/notifications');
+  await waitFor(() => d.querySelector('h1')?.textContent === 'Notifications');
+  assert.match(d.querySelector('.topbar a[aria-label="Notifications"]')?.getAttribute('href') ?? '', /\/finance\/notifications\.html$/);
+  assert.match(d.querySelector('.nav a[aria-current="page"]')?.getAttribute('href') ?? '', /\/finance\/notifications\.html$/);
 });
 
 test('Notification centre: filters by unread, marks one and all as read with scoped updates', async () => {
