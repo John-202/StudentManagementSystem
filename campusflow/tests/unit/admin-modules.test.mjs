@@ -35,6 +35,8 @@ test('student schema: create vs edit, and staff schema department rule', () => {
   assert.equal('email' in studentSchema('edit'), false); assert.ok('academic_status' in studentSchema('edit'));
   assert.ok(v.validate({ email: 'a@b.co', first_name: 'A', last_name: 'B', role: 'lecturer', department_id: '' }, staffSchema()).department_id);
   assert.deepEqual(v.validate({ email: 'a@b.co', first_name: 'A', last_name: 'B', role: 'system_admin', department_id: '' }, staffSchema()), {});
+  assert.deepEqual(v.validate({ email: 'a@b.co', first_name: 'A', last_name: 'B', role: 'finance_cashier', finance_unit_id: 'F1' }, staffSchema()), {});
+  assert.ok(v.validate({ email: 'a@b.co', first_name: 'A', last_name: 'B', role: 'finance_manager', finance_unit_id: '' }, staffSchema()).finance_unit_id);
   assert.ok(v.validate({ email: 'a@b.co', first_name: 'A', last_name: 'B', role: 'root' }, staffSchema()).role);
 });
 

@@ -16,6 +16,11 @@ export function can(ctx, code, department = null) {
     (p.scope === 'department' && department != null && p.department_id === department) ||
     p.scope === 'own'));
 }
+export function canFinance(ctx, code, financeUnit = null) {
+  return (ctx?.permissions ?? []).some((p) => p.code === code && (
+    p.scope === 'global' || (p.scope === 'department' && financeUnit != null && p.finance_unit_id === financeUnit)
+  ));
+}
 export const departmentIds = (ctx, roleCode) => (ctx?.roles ?? []).filter((r) => r.code === roleCode && r.department_id).map((r) => r.department_id);
 
 /** Only same-app relative targets are allowed after login (prevents open redirects). */

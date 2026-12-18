@@ -36,6 +36,10 @@ export async function listDepartments() {
   const { data, error } = await supabase.from('departments').select('id,code,name').eq('is_active', true).order('name');
   if (error) throw error; return data;
 }
+export async function listFinanceUnits() {
+  const { data, error } = await supabase.from('finance_units').select('id,code,name').eq('is_active', true).order('name');
+  if (error) throw error; return data;
+}
 export async function listProgrammes() {
   const { data, error } = await supabase.from('programmes').select('id,code,name,department_id,max_level').eq('is_active', true).order('name');
   if (error) throw error; return data;
@@ -47,7 +51,10 @@ const tempPassword = () => 'Cf7!' + Array.from(crypto.getRandomValues(new Uint32
 const showPassword = (pw) => globalThis.window?.prompt('Temporary password. Copy it now and give it to the user privately; it is shown only once.', pw);
 export async function createAccount(body) {
   const pw = tempPassword();
-  const { data, error } = await supabase.rpc('create_account', { p_payload: body, p_password: pw });
+  const financeRole = ['finance_manager', 'finance_supervisor', 'finance_accountant', 'finance_cashier', 'finance_auditor'].includes(body.role);
+  const { data, error } = financeRole
+    ? await supabase.rpc('create_finance_account', { p_payload: body, p_password: pw, p_finance_unit: body.finance_unit_id })
+    : await supabase.rpc('create_account', { p_payload: body, p_password: pw });
   if (error) throw error.code === 'P0001' ? new AppError(error.message) : error;
   showPassword(pw);
   return data;
@@ -163,10 +170,14 @@ export async function assignLecturer(lecturerId, courseId, semesterId) {
 }
 export async function unassignLecturer(id) { const { error } = await supabase.rpc('unassign_lecturer', { p_assignment: id }); if (error) throw error; }
 export async function listUserRoles(userId) {
-  const { data, error } = await supabase.from('user_roles').select('id,department_id,roles(code),departments(name)').eq('user_id', userId);
+  const { data, error } = await supabase.from('user_roles').select('id,department_id,finance_unit_id,roles(code),departments(name),finance_units(name)').eq('user_id', userId);
   if (error) throw error; return data;
 }
 export async function assignRole(userId, role, departmentId) {
   const { error } = await supabase.rpc('assign_role', { p_user: userId, p_role: role, p_department: departmentId || null }); if (error) throw error;
+}
+export async function assignFinanceRole(userId, role, financeUnitId) {
+  const { error } = await supabase.rpc('assign_finance_role', { p_user: userId, p_role: role, p_finance_unit: financeUnitId });
+  if (error) throw error;
 }
 export async function revokeRole(userRoleId) { const { error } = await supabase.rpc('revoke_role', { p_user_role: userRoleId }); if (error) throw error; }

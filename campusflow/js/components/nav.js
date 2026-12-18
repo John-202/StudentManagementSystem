@@ -1,5 +1,6 @@
 // Role navigation. `href: null` = module planned but not built yet (rendered disabled, never a dead link).
 const D = { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' };
+const FINANCE_NAV = [{ id: 'fees', label: 'Finance & Transactions', icon: 'wallet', href: 'finance/fees.html' }];
 export const NAV = {
   system_admin: [
     { ...D, href: 'admin/dashboard.html' },
@@ -29,7 +30,12 @@ export const NAV = {
     { id: 'courses', label: 'My Courses', icon: 'book-open', href: 'lecturer/my-courses.html' }, { id: 'students', label: 'Students', icon: 'graduation-cap', href: 'lecturer/students.html' },
     { id: 'results', label: 'Results', icon: 'file-check', href: 'lecturer/results-management.html' }, { id: 'announcements', label: 'Announcements', icon: 'megaphone', href: 'lecturer/announcements.html' },
   ],
-  finance_officer: [{ id: 'fees', label: 'Fees & Payments', icon: 'wallet', href: 'finance/fees.html' }],
+  finance_officer: FINANCE_NAV,
+  finance_manager: FINANCE_NAV,
+  finance_supervisor: FINANCE_NAV,
+  finance_accountant: FINANCE_NAV,
+  finance_cashier: FINANCE_NAV,
+  finance_auditor: FINANCE_NAV,
   student: [
     { ...D, href: 'student/dashboard.html' },
     { id: 'profile', label: 'My Profile', icon: 'user', href: 'student/profile.html' }, { id: 'courses', label: 'Courses', icon: 'library', href: 'student/courses.html' },

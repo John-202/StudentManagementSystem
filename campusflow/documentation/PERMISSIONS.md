@@ -1,6 +1,6 @@
 # CampusFlow: Role–Permission Matrix (Phase 0)
 
-Source of truth: migrations `005_seed_config.sql` and `023_hod_management_permissions.sql`. Scope: **G** global, **D** own department, **O** own records / assigned courses. ⚑ = requires institutional policy confirmation.
+Source of truth: migrations `005_seed_config.sql`, `023_hod_management_permissions.sql`, and `025_finance_workflows.sql`. Academic scope: **G** global, **D** own academic department, **O** own records / assigned courses. Finance **D** means the assigned Finance unit. ⚑ = requires institutional policy confirmation.
 
 | Permission | System Admin | Dept Admin | HOD | Lecturer | Student |
 |---|---|---|---|---|---|
@@ -24,6 +24,18 @@ Source of truth: migrations `005_seed_config.sql` and `023_hod_management_permis
 | reports.view | G | D | D | | |
 | audit.view | G | | | | |
 | profile.update_own / registration.submit_own / results.view_own | | | | | O |
+
+## Finance roles (migration 025)
+
+| Role | Scope | Access |
+|---|---|---|
+| Finance Manager | Institution-wide | Read and manage Finance records; approve expenses, refunds and adjustments |
+| Finance Supervisor | Assigned Finance unit | Create invoices and receipts; submit and approve expenses and refunds; submit adjustments for manager approval |
+| Finance Accountant | Assigned Finance unit | Create invoices and receipts; submit expenses, refunds and adjustments for approval |
+| Finance Cashier / Junior Officer | Assigned Finance unit | Record student and non-student receipts; cannot edit receipts or approve transactions |
+| Finance Auditor | Assigned Finance unit | Read-only Finance records and transaction history |
+
+Only a System Administrator can create Finance accounts, assign Finance roles/units, and manage the Finance unit list. Academic departments remain separate and unchanged. Receipts are immutable after recording; expenses, refunds and adjustments require approval by another authorized user. The existing Finance Officer role remains for compatibility with accounts created before migration 025.
 
 ## Decisions embedded
 - System Admin has every current permission globally; a database trigger grants future permissions globally as they are added.

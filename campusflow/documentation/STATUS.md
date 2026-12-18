@@ -4,13 +4,14 @@ Evidence base: **246 SQL assertions** (PostgreSQL 16, Supabase auth/storage emul
 
 Legend: **Done** = implemented and tested at the level above. **Config** = implemented; needs a live Supabase project (and a browser pass) before it can be called verified. **Partial**, **Not built**, **Policy** = needs institutional confirmation (the behaviour is implemented and configurable; the *value* is not assumed).
 
-## Backend (migrations 001-024)
+## Backend (migrations 001-025)
 | Feature | Class | Notes |
 |---|---|---|
 | Schema, constraints, indexes, audit and state-machine triggers | Done | 27 tables, RESTRICT on academic history |
 | RBAC (5 roles, scoped permissions) and RLS on every table | Done | audit proves RLS everywhere; 44 policies |
 | Registration, scoring, approval, publication, amendment, GPA, announcements, assignments, reports, audit queries (RPCs) | Done | 90 API-callable functions; all definers pin `search_path` |
 | Account provisioning (`create_account`, `provision_user`, temporary passwords) | Config | database RPCs implemented; live Supabase Auth execution unverified |
+| Finance units, scoped finance roles, invoices, receipts, expense/refund/adjustment approval | Config | Added in migration 025; apply to staging and test role/unit isolation before production |
 | Avatar bucket + Storage policies | Config | policies tested against an emulation only |
 | Scheduled announcement release | Config | needs the pg_cron job (DEPLOYMENT.md 2) |
 | Security hardening and RLS performance (016, 017) | Done | 14-24 s queries now 15-16 ms |
@@ -24,6 +25,7 @@ Legend: **Done** = implemented and tested at the level above. **Config** = imple
 | Student: dashboard, courses, registration (draft/submit/status/print confirmation), results with GPA/CGPA, announcements, notifications, profile/avatar/password | Config | registration and results rules unit- and SQL-tested |
 | Lecturer: my courses, roster (+CSV), score entry/submit, announcements, account | Config | |
 | HOD / dept admin: registration review, result approval/reject/publish/amend, announcements, reports | Config | |
+| Finance: student fees, non-student receipts, expenses, refunds and adjustments | Config | Five scoped roles; System Admin manages finance accounts and units |
 | Reports (7) with filters, charts, search/sort/pagination, CSV/Excel/PDF/print | Config | generated files never opened in a real viewer |
 | Audit log viewer | Config | |
 | Role dashboards: **system admin, department admin, HOD, lecturer, student** (hero header, KPI tiles, SVG donut/bar charts, progress, activity timelines, deadlines, quick actions, academic calendar, announcements; one scoped RPC per role) | Config | RPCs SQL-tested for scope and values; renderers page-tested per role with edge cases (nothing configured, no registration, rejected registration, failures with retry); every dashboard link verified to exist; **never viewed in a browser** |
@@ -44,7 +46,7 @@ Credit minimum/maximum; registration approval on/off; re-registration of passed 
 - Reports are grouped aggregates paged/sorted/exported in the browser; a future per-student listing would need server paging.
 - ExcelJS is unmaintained (audit findings are in Node-only transitive dependencies); alternative documented in `vendor/README.txt`.
 - Cross-department student and lecturer transfers and HOD course assignments are implemented in migration 023; validate them on a staging Supabase project before production.
-- Direct database writes outside RPCs are limited to nine administrative configuration tables (see `security_audit.sql` section 5).
+- Direct database writes outside RPCs are limited to ten administrative configuration tables, including the System Admin-only Finance units table (see `security_audit.sql` section 5).
 
 ## Live demo
 `QUICKSTART.md` sets up a free Supabase project with demo accounts for all five roles and sample data in about 15 minutes (nothing there is production-ready).

@@ -76,3 +76,13 @@ test('database: service_role appears only as a GRANT target (never as data or a 
   const dir = join(ROOT, 'database/migrations');
   for (const f of readdirSync(dir).filter((x) => x.endsWith('.sql'))) for (const line of read(join(dir, f)).split('\n')) if (/service_role/i.test(line)) assert.match(line, /grant\s+execute.*\bto\s+service_role/i, `${f}: ${line.trim().slice(0, 80)}`);
 });
+test('finance migration scopes statement visibility and keeps approval/audit RPCs server-side', () => {
+  const sql = read(join(ROOT, 'database/migrations/025_finance_workflows.sql'));
+  const viewStart = sql.indexOf('create view public.fee_statement with (security_barrier = true)');
+  const viewEnd = sql.indexOf('revoke all on public.fee_statement', viewStart);
+  assert.ok(viewStart >= 0 && viewEnd > viewStart, 'finance statement uses an owner-secured, bounded view');
+  assert.match(sql.slice(viewStart, viewEnd), /where public\.is_active_account\(\)[\s\S]*public\.has_finance_permission\('finance\.read', i\.finance_unit_id\)/i);
+  assert.match(sql, /if v_transaction\.created_by = auth\.uid\(\) then raise exception 'You cannot approve your own transaction'/i);
+  assert.match(sql, /create function public\.list_finance_audit/i);
+  assert.doesNotMatch(sql, /grant\s+(?:insert|update|delete|all)\s+on\s+public\.finance_transactions/i);
+});

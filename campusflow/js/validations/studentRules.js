@@ -3,6 +3,7 @@ import * as v from './validators.js';
 export const GENDERS = ['female', 'male', 'other', 'undisclosed'];
 export const STUDENT_STATUSES = ['active', 'suspended', 'deferred', 'withdrawn', 'graduated'];
 export const STAFF_ROLES = ['lecturer', 'dept_admin', 'hod', 'system_admin'];
+export const FINANCE_ROLES = ['finance_manager', 'finance_supervisor', 'finance_accountant', 'finance_cashier', 'finance_auditor'];
 
 export function studentSchema(mode) {
   const schema = {
@@ -23,7 +24,8 @@ export function studentSchema(mode) {
 export function staffSchema() {
   return {
     email: [(x) => v.required(x, 'Email'), v.email], first_name: [(x) => v.required(x, 'First name')], last_name: [(x) => v.required(x, 'Last name')],
-    phone: [v.phone], role: [(x) => v.oneOf(x, STAFF_ROLES, 'Role')],
-    department_id: [(x, all) => (all.role === 'system_admin' ? '' : v.required(x, 'Department'))],
+    phone: [v.phone], role: [(x) => v.oneOf(x, [...STAFF_ROLES, ...FINANCE_ROLES], 'Role')],
+    department_id: [(x, all) => (['lecturer', 'dept_admin', 'hod'].includes(all.role) ? v.required(x, 'Department') : '')],
+    finance_unit_id: [(x, all) => (FINANCE_ROLES.includes(all.role) ? v.required(x, 'Finance unit') : '')],
   };
 }

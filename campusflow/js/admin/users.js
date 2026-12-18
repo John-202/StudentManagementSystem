@@ -5,7 +5,7 @@ import { confirmDialog } from '../components/modal.js';
 import { toast } from '../components/toast.js';
 import { openUserForm } from './userForm.js';
 import { openRolesDialog } from './rolesDialog.js';
-import { listUsers, listDepartments, setAccountStatus, resetToTempPassword } from '../services/adminService.js';
+import { listUsers, listDepartments, listFinanceUnits, setAccountStatus, resetToTempPassword } from '../services/adminService.js';
 import { areaOf, roleForArea, can } from '../guards/access.js';
 import { ROLE_LABEL } from '../config/constants.js';
 import { el, icon, refreshIcons } from '../utils/dom.js';
@@ -17,8 +17,9 @@ import { friendlyError, logError } from '../utils/errors.js';
   const main = mountShell({ ctx, role, title: 'Users', crumbs: [ROLE_LABEL[role], 'Users'], activeId: 'users' });
   if (!can(ctx, 'users.manage')) { main.append(el('div', { class: 'card empty', role: 'alert', text: 'You do not have permission to manage user accounts.' })); return; }
 
-  let departments;
-  try { departments = await listDepartments(); } catch (e) { logError('users.refs', e); main.append(el('div', { class: 'card error-state', role: 'alert', text: 'Could not load reference data. Please refresh.' })); return; }
+  let departments, financeUnits;
+  try { [departments, financeUnits] = await Promise.all([listDepartments(), listFinanceUnits()]); }
+  catch (e) { logError('users.refs', e); main.append(el('div', { class: 'card error-state', role: 'alert', text: 'Could not load reference data. Please refresh.' })); return; }
 
   const table = createDataTable({
     caption: 'User accounts', searchLabel: 'Search by name or email', defaultSort: { key: 'last_name', asc: true }, fetchPage: listUsers, emptyText: 'No accounts yet.',
@@ -33,7 +34,7 @@ import { friendlyError, logError } from '../utils/errors.js';
       { label: 'Status', render: (r) => el('span', { class: `badge ${r.status === 'active' ? 'badge-ok' : r.status === 'suspended' ? 'badge-bad' : 'badge-muted'}`, text: r.status }) },
       { label: 'Actions', render: (r) => el('div', { class: 'row-actions' },
         can(ctx, 'roles.assign') ? el('button', { type: 'button', class: 'btn btn-secondary btn-sm', text: 'Roles', 'aria-label': `Manage roles of ${r.first_name} ${r.last_name}`,
-          on: { click: async () => { await openRolesDialog({ user: r, departments }); table.reload(); } } }) : null,
+          on: { click: async () => { await openRolesDialog({ user: r, departments, financeUnits }); table.reload(); } } }) : null,
         r.id === ctx.user_id ? el('span', { class: 'muted', text: 'You' })
         : el('button', { type: 'button', class: `btn btn-sm ${r.status === 'active' ? 'btn-danger' : ''}`, text: r.status === 'active' ? 'Suspend' : 'Activate',
             'aria-label': `${r.status === 'active' ? 'Suspend' : 'Activate'} ${r.first_name} ${r.last_name}`, on: { click: () => toggle(r) } }),
@@ -53,7 +54,7 @@ import { friendlyError, logError } from '../utils/errors.js';
     catch (e) { logError('users.status', e); toast(friendlyError(e), 'error'); }
   }
   main.append(el('div', { class: 'page-head' }, el('div', {}, el('h2', { text: 'User accounts' }), el('p', { class: 'muted', text: 'Create staff accounts and control access.' })),
-    el('button', { type: 'button', class: 'btn', on: { click: async () => { if (await openUserForm({ departments })) table.reload(); } } }, icon('plus'), 'Create staff account')),
+    el('button', { type: 'button', class: 'btn', on: { click: async () => { if (await openUserForm({ departments, financeUnits })) table.reload(); } } }, icon('plus'), 'Create staff account')),
     el('div', { class: 'card' }, table.element));
   refreshIcons(); table.load();
 })().catch((e) => { logError('users', e); document.getElementById('app').replaceChildren(el('p', { class: 'error-state', role: 'alert', text: 'This page could not be loaded. Please refresh.' })); });
