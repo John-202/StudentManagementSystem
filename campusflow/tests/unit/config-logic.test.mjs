@@ -34,7 +34,12 @@ test('config schemas', () => {
   assert.ok(v.validate({ name: 'S', start_date: '2026-09-01', end_date: '2026-08-01' }, r.sessionSchema()).end_date);
   const sem = { name: 'S1', sequence: '1', start_date: '2026-09-01', end_date: '2027-01-31', registration_opens_at: '2026-09-02T08:00', registration_closes_at: '2026-09-01T08:00' };
   assert.ok(v.validate(sem, r.semesterSchema()).registration_closes_at); assert.deepEqual(v.validate({ ...sem, registration_closes_at: '2026-09-10T08:00' }, r.semesterSchema()), {});
-  assert.ok(v.validate({ letter: 'A', min_score: '70', max_score: '60', grade_point: '4', is_pass: 'yes' }, r.ruleSchema()).max_score);
+  assert.ok(v.validate({ letter: 'A', min_score: '70', max_score: '60', grade_point: '4', remark: 'Excellent' }, r.ruleSchema()).max_score);
+  assert.ok(v.validate({ letter: 'G', min_score: '0', max_score: '39.99', grade_point: '0', remark: 'Fail' }, r.ruleSchema()).letter);
+  assert.deepEqual(v.validate({ name: 'Undergraduate A-F', pass_mark: '40', level: '' }, r.scaleSchema()), {});
+  assert.ok(v.validate({ name: 'Scale', pass_mark: '101', level: '2' }, r.scaleSchema()).pass_mark);
+  assert.ok(v.validate({ name: 'Scale', pass_mark: '40.001', level: '' }, r.scaleSchema()).pass_mark);
+  assert.ok(v.validate({ name: '', pass_mark: '40', level: '1.5' }, r.scaleSchema()).name);
 });
 test('datetime-local conversion round-trips', () => {
   assert.equal(toLocalInput(''), ''); assert.equal(toLocalInput('garbage'), ''); assert.equal(fromLocalInput(''), null);

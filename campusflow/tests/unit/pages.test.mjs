@@ -79,6 +79,32 @@ test('Settings page: unconfigured policy is flagged, saving a number sends typed
   assert.deepEqual(upd.chain.find(([m]) => m === 'eq')[1], ['key', 'registration.max_credits']);
 });
 
+test('Settings page: creates a percentage scale scoped to a department, programme and level', async () => {
+  fake.reset(); const d = boot('admin/settings.html');
+  fake.rpc('get_my_context', () => ({ data: ctxFor('settings.manage', 'grading.manage') }));
+  fake.table('system_settings', () => ({ data: [] }));
+  fake.table('grading_scales', (chain) => (chain.some(([m]) => m === 'insert')
+    ? { data: [{ id: 'S2' }] }
+    : { data: [{ id: 'S1', name: 'Default A-F', is_active: true, pass_mark: 40, score_basis: 'percentage' }] }));
+  fake.table('grading_rules', () => ({ data: [] }));
+  fake.table('departments', () => ({ data: [{ id: 'D1', name: 'Computing' }] }));
+  fake.table('programmes', () => ({ data: [{ id: 'P1', name: 'BSc Computing', department_id: 'D1' }] }));
+  await load('settings');
+  await waitFor(() => [...d.querySelectorAll('button')].some((button) => button.textContent === 'New scale'));
+  [...d.querySelectorAll('button')].find((button) => button.textContent === 'New scale').click();
+  const form = await waitFor(() => d.querySelector('dialog form'));
+  form.querySelector('#name').value = 'Computing level 2';
+  form.querySelector('#department_id').value = 'D1'; form.querySelector('#department_id').dispatchEvent(new window.Event('change'));
+  form.querySelector('#programme_id').value = 'P1';
+  form.querySelector('#level').value = '2'; form.querySelector('#pass_mark').value = '40';
+  submitDialog(d);
+  await waitFor(() => fake.calls.some((call) => call.table === 'grading_scales' && call.chain.some(([method]) => method === 'insert')));
+  const inserted = fake.calls.find((call) => call.table === 'grading_scales' && call.chain.some(([method]) => method === 'insert'));
+  assert.deepEqual(inserted.chain.find(([method]) => method === 'insert')[1][0], {
+    name: 'Computing level 2', department_id: 'D1', programme_id: 'P1', level: 2, pass_mark: 40, is_active: false, score_basis: 'percentage',
+  });
+});
+
 test('Settings page: System Admin can enable and disable HOD management permissions', async () => {
   fake.reset(); const d = boot('admin/settings.html');
   fake.rpc('get_my_context', () => ({ data: ctxFor('settings.manage', 'roles.assign') }));

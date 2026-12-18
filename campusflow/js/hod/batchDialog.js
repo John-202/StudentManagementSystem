@@ -45,9 +45,12 @@ export function openBatchDialog({ batch, canPublish, canAmend, onChange }) {
       const rows = await batchResults(batch.course_id, batch.semester_id);
       const n = (s) => rows.filter((r) => r.status === s).length;
       list.replaceChildren(el('div', { class: 'table-wrap' }, el('table', { class: 'table' }, el('caption', { class: 'sr-only', text: 'Results' }),
-        el('thead', {}, el('tr', {}, ['Student ID', 'Name', 'CA', 'Exam', 'Total', 'Grade', 'Status', ''].map((h) => el('th', { scope: 'col', text: h })))),
+        el('thead', {}, el('tr', {}, ['Student ID', 'Name', 'CA', 'Exam', 'Total marks', 'Percentage', 'Grade', 'Grade point', 'Remark', 'Pass / Fail', 'Status', ''].map((h) => el('th', { scope: 'col', text: h })))),
         el('tbody', {}, rows.map((r) => el('tr', {}, el('td', { text: r.students?.student_number }), el('td', { text: `${r.students?.last_name}, ${r.students?.first_name}` }), el('td', { text: String(r.ca_score) }), el('td', { text: String(r.exam_score) }),
-          el('td', { text: String(r.total_score) }), el('td', {}, el('strong', { text: r.grade ?? '—' })), el('td', {}, el('span', { class: `badge ${CLS[r.status] ?? 'badge-muted'}`, text: r.status })),
+          el('td', { text: `${r.total_score} / ${r.maximum_score}` }), el('td', { text: r.percentage_score == null ? '—' : `${Number(r.percentage_score).toFixed(2)}%` }),
+          el('td', {}, el('strong', { text: r.grade ?? '—' })), el('td', { text: r.grade_point == null ? '—' : Number(r.grade_point).toFixed(2) }),
+          el('td', { text: r.remark ?? '—' }), el('td', {}, el('span', { class: `badge ${r.is_pass === true ? 'badge-ok' : r.is_pass === false ? 'badge-bad' : 'badge-muted'}`, text: r.is_pass === true ? 'Pass' : r.is_pass === false ? 'Fail' : '—' })),
+          el('td', {}, el('span', { class: `badge ${CLS[r.status] ?? 'badge-muted'}`, text: r.status })),
           el('td', {}, canAmend && r.status === 'published' ? el('button', { type: 'button', class: 'btn btn-secondary btn-sm', text: 'Amend', 'aria-label': `Amend result of ${r.students?.first_name} ${r.students?.last_name}`, on: { click: () => amend(r) } }) : null)))))));
       actions.replaceChildren(el('button', { type: 'button', class: 'btn btn-secondary', text: 'Close', on: { click: close } }),
         n('submitted') ? el('button', { type: 'button', class: 'btn btn-danger', text: 'Reject…', on: { click: reject } }) : null,

@@ -37,6 +37,10 @@ export async function listDepartments() {
   const { data, error } = await supabase.from('departments').select('id,code,name').eq('is_active', true).order('name');
   if (error) throw error; return data;
 }
+export async function listGradingDepartments() {
+  const { data, error } = await supabase.from('departments').select('id,code,name,is_active').order('name');
+  if (error) throw error; return data;
+}
 export async function listFinanceUnits() {
   const { data, error } = await supabase.from('finance_units').select('id,code,name').eq('is_active', true).order('name');
   if (error) throw error; return data;
@@ -57,6 +61,10 @@ export async function listFinanceStaff() {
 }
 export async function listProgrammes() {
   const { data, error } = await supabase.from('programmes').select('id,code,name,department_id,max_level').eq('is_active', true).order('name');
+  if (error) throw error; return data;
+}
+export async function listGradingProgrammes() {
+  const { data, error } = await supabase.from('programmes').select('id,code,name,department_id,max_level,is_active').order('name');
   if (error) throw error; return data;
 }
 
@@ -125,10 +133,13 @@ export const saveProgramme = (id, f) => mutate(id ? supabase.from('programmes').
 export const saveSession = (id, f) => mutate(id ? supabase.from('academic_sessions').update(f).eq('id', id) : supabase.from('academic_sessions').insert(f));
 export const saveSemester = (id, f) => mutate(id ? supabase.from('semesters').update(f).eq('id', id) : supabase.from('semesters').insert(f));
 export const saveSetting = (key, f) => mutate(supabase.from('system_settings').update(f).eq('key', key));
-export const createScale = (name) => mutate(supabase.from('grading_scales').insert({ name, is_active: false }));
+export const createScale = (fields) => mutate(supabase.from('grading_scales').insert({ ...fields, is_active: false, score_basis: 'percentage' }));
+export const saveScale = (id, fields) => mutate(supabase.from('grading_scales').update(fields).eq('id', id));
 export const saveRule = (id, f) => mutate(id ? supabase.from('grading_rules').update(f).eq('id', id) : supabase.from('grading_rules').insert(f));
 export async function deleteRule(id) { const { error } = await supabase.from('grading_rules').delete().eq('id', id); if (error) throw error; }
 export async function activateScale(id) { const { error } = await supabase.rpc('activate_grading_scale', { p_scale: id }); if (error) throw error; }
+export async function deactivateScale(id) { const { error } = await supabase.rpc('deactivate_grading_scale', { p_scale: id }); if (error) throw error; }
+export async function deleteScale(id) { const { error } = await supabase.rpc('delete_grading_scale', { p_scale: id }); if (error) throw error; }
 export async function setActiveSemester(id) { const { error } = await supabase.rpc('set_active_semester', { p_semester: id }); if (error) throw error; }
 export async function saveCourse(id, fields, programmeIds, prereqIds) {
   const { data, error } = await supabase.rpc('upsert_course', { p_id: id, p_fields: fields, p_programme_ids: programmeIds, p_prereq_ids: prereqIds });

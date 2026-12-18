@@ -11,7 +11,7 @@ export const REPORTS = [
   { id: 'lecturers', label: 'Lecturer course assignments', rpc: 'report_lecturer_assignments', filters: ['session', 'semester', 'department'],
     columns: [col('lecturer', 'Lecturer'), col('staff_number', 'Staff no.'), col('department', 'Department'), col('course_code', 'Course'), col('course_title', 'Title'), col('session', 'Session'), col('semester', 'Semester'), col('enrolled', 'Enrolled', true)] },
   { id: 'performance', label: 'Academic performance by course', rpc: 'report_course_performance', filters: ['session', 'semester', 'department', 'programme', 'level'],
-    columns: [col('department', 'Department'), col('course_code', 'Course'), col('course_title', 'Title'), col('session', 'Session'), col('semester', 'Semester'), col('students', 'Students', true), col('mean_score', 'Mean', true), col('min_score', 'Min', true), col('max_score', 'Max', true), col('pass_rate', 'Pass rate %', true)],
+    columns: [col('department', 'Department'), col('course_code', 'Course'), col('course_title', 'Title'), col('session', 'Session'), col('semester', 'Semester'), col('students', 'Students', true), col('mean_score', 'Mean %', true), col('min_score', 'Min %', true), col('max_score', 'Max %', true), col('pass_rate', 'Pass rate %', true)],
     chart: { title: 'Mean score by course', label: 'course_code', value: 'mean_score', aggregate: 'avg' } },
   { id: 'grades', label: 'Grade distribution', rpc: 'report_grade_distribution', filters: ['session', 'semester', 'department', 'programme', 'level'],
     columns: [col('grade', 'Grade'), col('grade_point', 'Grade point', true), col('students', 'Results', true)], chart: { title: 'Results by grade', label: 'grade', value: 'students', aggregate: 'sum' } },

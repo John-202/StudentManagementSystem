@@ -19,11 +19,27 @@ const fmt = (g) => (g?.unavailable ? '—' : g?.gpa == null ? '—' : g.gpa.toFi
       el('div', { class: 'stat-grid' }, el('div', { class: 'card stat' }, el('div', { class: 'stat-icon' }, icon('award')), el('div', {}, el('div', { class: 'stat-value', text: fmt(cgpa) }), el('div', { class: 'stat-label', text: 'Cumulative GPA (CGPA)' }))),
         el('div', { class: 'card stat' }, el('div', { class: 'stat-icon' }, icon('book-marked')), el('div', {}, el('div', { class: 'stat-value', text: cgpa.credits ? String(cgpa.credits) : '—' }), el('div', { class: 'stat-label', text: 'Credit units earned' })))),
       cgpa.unavailable ? el('div', { class: 'alert alert-warning', role: 'status', text: 'GPA is not shown yet because the institution has not configured the GPA method.' }) : null,
-      ...sems.map(([id, g], i) => el('section', { class: 'card', 'aria-label': g.sem?.name }, el('div', { class: 'page-head' }, el('h2', { class: 'card-title', text: `${g.sem?.academic_sessions?.name ?? ''} · ${g.sem?.name ?? ''}` }), el('span', { class: 'badge', text: `Semester GPA: ${fmt(semGpas[i])}` })),
-        el('div', { class: 'table-wrap' }, el('table', { class: 'table' }, el('caption', { class: 'sr-only', text: `Results for ${g.sem?.name}` }),
-          el('thead', {}, el('tr', {}, ['Code', 'Title', 'Credits', 'Total', 'Grade', 'Grade point'].map((h) => el('th', { scope: 'col', text: h })))),
-          el('tbody', {}, g.rows.map((r) => el('tr', {}, el('td', {}, el('strong', { text: r.courses?.code })), el('td', { text: r.courses?.title }), el('td', { text: String(r.registration_items?.credit_units ?? '') }),
-            el('td', { text: String(r.total_score) }), el('td', {}, el('strong', { text: r.grade })), el('td', { text: String(r.grade_point) }))))))) ),
+      ...sems.map(([id, g], i) => {
+        const resultRows = g.rows.map((r) => {
+          const passStatus = r.is_pass === true ? 'Pass' : r.is_pass === false ? 'Fail' : '—';
+          const badge = r.is_pass === true ? 'badge-ok' : r.is_pass === false ? 'badge-bad' : 'badge-muted';
+          return el('tr', {},
+            el('td', {}, el('strong', { text: r.courses?.code }), el('div', { text: r.courses?.title })),
+            el('td', { text: `${r.total_score} / ${r.maximum_score}` }),
+            el('td', { text: r.percentage_score == null ? '—' : `${Number(r.percentage_score).toFixed(2)}%` }),
+            el('td', {}, el('strong', { text: r.grade ?? '—' })),
+            el('td', { text: r.grade_point == null ? '—' : Number(r.grade_point).toFixed(2) }),
+            el('td', { text: r.remark ?? '—' }),
+            el('td', {}, el('span', { class: `badge ${badge}`, text: passStatus })));
+        });
+        return el('section', { class: 'card', 'aria-label': g.sem?.name },
+          el('div', { class: 'page-head' }, el('h2', { class: 'card-title', text: `${g.sem?.academic_sessions?.name ?? ''} · ${g.sem?.name ?? ''}` }),
+            el('span', { class: 'badge', text: `Semester GPA: ${fmt(semGpas[i])}` })),
+          el('div', { class: 'table-wrap' }, el('table', { class: 'table' },
+            el('caption', { class: 'sr-only', text: `Results for ${g.sem?.name}` }),
+            el('thead', {}, el('tr', {}, ['Course / Subject', 'Total marks', 'Percentage score', 'Letter grade', 'Grade point', 'Remark', 'Pass / Fail'].map((h) => el('th', { scope: 'col', text: h })))),
+            el('tbody', {}, resultRows))));
+      }),
       el('button', { type: 'button', class: 'btn btn-secondary no-print', on: { click: () => window.print() } }, icon('file-check'), 'Print result statement'));
     refreshIcons();
   } catch (e) { logError('student.results', e); box.replaceChildren(el('div', { class: 'card error-state', role: 'alert', text: 'Could not load your results.' })); }

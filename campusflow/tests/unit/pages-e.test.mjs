@@ -96,8 +96,8 @@ test('HOD approvals: approve -> publish -> audited amendment, each through its R
   fake.rpc('get_my_context', () => ({ data: ctxHod }));
   fake.rpc('result_batches', () => ({ data: [{ course_id: U.C, course_code: 'CSC101', course_title: 'Intro', department_id: 'D1', semester_id: U.S, semester_name: 'Semester 1', session_name: '2026/27', submitted: state === 'submitted' ? 2 : 0, approved: state === 'approved' ? 2 : 0, rejected: 0, published: state === 'published' ? 2 : 0, total: 2 }] }));
   fake.rpc('review_results', () => { state = 'approved'; return { data: 2 }; }); fake.rpc('publish_results', () => { state = 'published'; return { data: 2 }; }); fake.rpc('amend_result', () => ({ data: null }));
-  fake.table('results', () => ({ data: [{ id: 'R1', ca_score: 30, exam_score: 50, total_score: 80, grade: 'A', grade_point: 4, status: state, students: { student_number: 'CF1', first_name: 'Ann', last_name: 'Bee' } },
-    { id: 'R2', ca_score: 20, exam_score: 35, total_score: 55, grade: 'C', grade_point: 2, status: state, students: { student_number: 'CF2', first_name: 'Cy', last_name: 'Dee' } }] }));
+  fake.table('results', () => ({ data: [{ id: 'R1', ca_score: 30, exam_score: 50, total_score: 80, maximum_score: 100, percentage_score: 80, grade: 'A', grade_point: 4, remark: 'Excellent', is_pass: true, status: state, students: { student_number: 'CF1', first_name: 'Ann', last_name: 'Bee' } },
+    { id: 'R2', ca_score: 20, exam_score: 35, total_score: 55, maximum_score: 100, percentage_score: 55, grade: 'C', grade_point: 2, remark: 'Good', is_pass: true, status: state, students: { student_number: 'CF2', first_name: 'Cy', last_name: 'Dee' } }] }));
   fake.table('system_settings', () => ({ data: [{ key: 'results.max_ca_score', value: 40 }, { key: 'results.max_exam_score', value: 60 }] }));
   fake.table('lecturer_courses', () => ({ data: [{ lecturers: { profile_id: 'PL1', profiles: { first_name: 'Grace', last_name: 'Hopper' } } }] }));
   await load('hod/result-approvals');
@@ -120,12 +120,18 @@ test('HOD approvals: approve -> publish -> audited amendment, each through its R
 
 function studentResults(gpaFn) {
   fake.reset(); fake.rpc('get_my_context', () => ({ data: ctxStudent })); fake.rpc('calc_gpa', gpaFn);
-  fake.table('results', () => ({ data: [{ id: 'R1', total_score: 80, grade: 'A', grade_point: 4, semester_id: 'M1', courses: { code: 'CSC101', title: 'Intro' }, semesters: { name: 'Semester 1', start_date: '2026-09-01', academic_sessions: { name: '2026/27' } }, registration_items: { credit_units: 3 } }] }));
+  fake.table('results', () => ({ data: [
+    { id: 'R1', total_score: 80, maximum_score: 100, percentage_score: 80, grade: 'A', grade_point: 4, remark: 'Excellent', is_pass: true, semester_id: 'M1', courses: { code: 'CSC101', title: 'Intro' }, semesters: { name: 'Semester 1', start_date: '2026-09-01', academic_sessions: { name: '2026/27' } }, registration_items: { credit_units: 3 } },
+    { id: 'R2', total_score: 39.99, maximum_score: 100, percentage_score: 39.99, grade: 'F', grade_point: 0, remark: 'Fail', is_pass: false, semester_id: 'M1', courses: { code: 'CSC102', title: 'Basics' }, semesters: { name: 'Semester 1', start_date: '2026-09-01', academic_sessions: { name: '2026/27' } }, registration_items: { credit_units: 3 } },
+  ] }));
 }
 test('Student results: shows only published rows with semester GPA and CGPA from the server', async () => {
   studentResults(() => ({ data: [{ gpa: '3.5', credits: '6' }] })); const d = boot('student/results.html'); await load('student/results');
   await waitFor(() => d.querySelector('.stat-value')); assert.equal(d.querySelector('.stat-value').textContent, '3.50'); assert.match(d.body.textContent, /Semester GPA: 3\.50/); assert.match(d.body.textContent, /CSC101/);
-  assert.equal(d.querySelectorAll('th').length >= 6, true); assert.doesNotMatch(d.querySelector('table').textContent, /CA|Exam score/, 'component scores are not shown to students');
+  assert.deepEqual([...d.querySelectorAll('thead th')].map((th) => th.textContent), ['Course / Subject', 'Total marks', 'Percentage score', 'Letter grade', 'Grade point', 'Remark', 'Pass / Fail']);
+  assert.match(d.querySelector('tbody').textContent, /80 \/ 100.*80\.00%.*A.*4\.00.*Excellent.*Pass/);
+  assert.match(d.querySelector('tbody').textContent, /39\.99 \/ 100.*39\.99%.*F.*0\.00.*Fail.*Fail/);
+  assert.doesNotMatch(d.querySelector('table').textContent, /CA|Exam score/, 'component scores are not shown to students');
   assert.ok(btn(d, 'Print result statement'));
 });
 test('Student results: unconfigured GPA method shows an explanation, not a wrong number', async () => {
